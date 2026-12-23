@@ -4,9 +4,10 @@ import { logAdminAction } from "@/lib/account/admin-users";
 import { requireAdmin } from "@/lib/auth/guards";
 import { isSameOrigin, json } from "@/lib/auth/request";
 import { canChangeRole, canSetBlocked, isSuperadmin } from "@/lib/auth/roles";
+import { ROLES } from "@/lib/auth/types";
 import { db } from "@/lib/db";
 
-const Body = z.union([z.object({ role: z.enum(["user", "admin", "superadmin"]) }), z.object({ blocked: z.boolean() })]);
+const Body = z.union([z.object({ role: z.enum(ROLES) }), z.object({ blocked: z.boolean() })]);
 
 const FORBIDDEN = { error: "forbidden", message: "No tienes permiso para hacer este cambio con esta cuenta." } as const;
 
@@ -21,7 +22,9 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/admin/user
   const parsed = Body.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json({ error: "invalid_data", message: "Petición no válida." }, { status: 400 });
 
-  const { id } = await ctx.params;
+  const parsedId = z.uuid().safeParse((await ctx.params).id);
+  if (!parsedId.success) return json({ error: "not_found", message: "Esa cuenta no existe." }, { status: 404 });
+  const id = parsedId.data;
   const target = await db.user.findUnique({ where: { id }, select: { id: true, role: true, disabledAt: true, anonymizedAt: true } });
   // Los superadmin no existen para un admin: mismo 404 que una cuenta inexistente.
   if (!target || target.anonymizedAt || (target.role === "superadmin" && !isSuperadmin(auth.admin.role))) return json({ error: "not_found", message: "Esa cuenta no existe." }, { status: 404 });

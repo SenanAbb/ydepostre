@@ -3,7 +3,7 @@ import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
 import { isSuperadmin } from "@/lib/auth/roles";
 import { db } from "@/lib/db";
-import type { Role } from "@/lib/auth/types";
+import { ROLES, type Role } from "@/lib/auth/types";
 
 export const USER_STATUSES = ["all", "unverified", "suspended", "blocked", "pending_deletion", "deleted"] as const;
 export type UserStatus = (typeof USER_STATUSES)[number];
@@ -27,7 +27,7 @@ export function usersWhere(actor: Role, q: string, role: string | null, status: 
   const terms = q.split(/\s+/).filter(Boolean).slice(0, 4);
   const and: Prisma.UserWhereInput[] = [
     ...(isSuperadmin(actor) ? [] : [{ role: { not: "superadmin" as const } }]),
-    ...(role === "user" || role === "admin" || role === "superadmin" ? [{ role: role as Role }] : []),
+    ...(ROLES.includes(role as Role) ? [{ role: role as Role }] : []),
     // Cada palabra debe aparecer en el nombre, apellidos o correo.
     ...terms.map((t) => ({
       OR: [

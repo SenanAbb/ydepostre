@@ -3,11 +3,11 @@ import { z } from "zod";
 
 import { PersonSchema } from "@/lib/auth/person-schema";
 import { hashPassword } from "@/lib/auth/password";
+import { reserveRegisterAttempt } from "@/lib/auth/rate-limit";
 import { clientIp, isSameOrigin, json, userAgent } from "@/lib/auth/request";
 import { completeLogin, toSessionUser } from "@/lib/auth/session";
 import { sendVerificationEmail } from "@/lib/auth/verification";
 import { db } from "@/lib/db";
-import { HOUR_MS, since } from "@/lib/throttle";
 import { LEGAL_VERSION, MARKETING_TEXT, TERMS_TEXT } from "@/lib/legal";
 import { EMAIL_RE, isPasswordAcceptable } from "@/lib/validation";
 
@@ -17,9 +17,6 @@ const Body = PersonSchema.extend({
   terms: z.literal(true),
   newsletter: z.boolean().default(false),
 });
-
-/** Cuentas nuevas por IP y hora. */
-const MAX_REGISTRATIONS_PER_IP_PER_HOUR = 5;
 
 /**
  * Crea la cuenta, guarda los consentimientos (RGPD), abre sesión y envía el correo de verificación.
@@ -33,12 +30,12 @@ export async function POST(request: Request) {
   const { name, lastName1, lastName2, phone, email, password, newsletter } = parsed.data;
   const ip = clientIp(request);
 
-  if (ip) {
-    const recent = await db.consent.count({ where: { ip, source: "registro", type: "terms", createdAt: { gte: since(HOUR_MS) } } });
-    if (recent >= MAX_REGISTRATIONS_PER_IP_PER_HOUR) {
-      return json({ error: "too_many_attempts", message: "Demasiados registros desde tu conexión. Inténtalo más tarde." }, { status: 429 });
-    }
+  // Todos los intentos cuentan (no solo las altas): si no, «correo ya registrado» serviría para sondear correos sin límite.
+  if ((await reserveRegisterAttempt(ip)).blocked) {
+    return json({ error: "too_many_attempts", message: "Demasiados intentos desde tu conexión. Inténtalo más tarde." }, { status: 429 });
   }
+  // Antes del hash (bcrypt es caro): si el correo ya existe, se responde sin gastar CPU.
+  if (await db.user.findUnique({ where: { email }, select: { id: true } })) return json({ error: "email_taken", message: "Ya existe una cuenta con ese correo. Prueba a entrar." }, { status: 409 });
 
   const consent = (type: "terms" | "marketing", text: string) => ({ type, granted: true, documentVersion: LEGAL_VERSION, textSnapshot: text, source: "registro", ip });
   let user;

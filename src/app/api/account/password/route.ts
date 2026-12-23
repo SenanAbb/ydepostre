@@ -26,6 +26,7 @@ export async function POST(request: Request) {
 
   await db.$transaction([
     db.user.update({ where: { id: session.user.id }, data: { passwordHash: await hashPassword(parsed.data.next) } }),
+    db.authToken.deleteMany({ where: { userId: session.user.id, purpose: "reset_password", usedAt: null } }),
     db.session.updateMany({ where: { userId: session.user.id, id: { not: session.id }, revokedAt: null }, data: { revokedAt: new Date() } }),
   ]);
   return json({ ok: true });

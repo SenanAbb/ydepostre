@@ -26,3 +26,16 @@ export async function reserveLoginAttempt(email: string, ip: string | null): Pro
   purgeOldSometimes((olderThan) => db.loginAttempt.deleteMany({ where: { createdAt: { lt: olderThan } } }));
   return { blocked: byEmail > MAX_FAILS_PER_EMAIL || byIp > MAX_FAILS_PER_IP };
 }
+
+/** Intentos de registro por IP y hora, contando TODOS (también los que acaban en «correo ya registrado»). */
+const MAX_REGISTER_ATTEMPTS_PER_IP = 10;
+/** Marca de los intentos de registro en `login_attempts` (con `success: true` para que no cuenten como fallos de acceso). */
+const REGISTER_MARK = "registro@intentos.invalid";
+
+/** Anota un intento de registro de esta IP y dice si supera el límite. Se llama ANTES del hash de la contraseña. */
+export async function reserveRegisterAttempt(ip: string | null): Promise<{ blocked: boolean }> {
+  if (!ip) return { blocked: false };
+  await db.loginAttempt.create({ data: { email: REGISTER_MARK, ip, success: true } });
+  const count = await db.loginAttempt.count({ where: { email: REGISTER_MARK, ip, createdAt: { gte: since(60 * MINUTE_MS) } } });
+  return { blocked: count > MAX_REGISTER_ATTEMPTS_PER_IP };
+}
