@@ -16,7 +16,13 @@ export function Galeria() {
       edge="drip"
       labelledBy="postres-title"
       scatter={{ tone: "rosa", count: 5, spacing: 26, seed: 5, keepClear: { x: 20, y: 0, w: 60, h: 20 }, aspect: 1.1 }}
-      floaties={<Shape kind="cake" style={{ top: "6%", left: "3%", width: "80px", color: "var(--color-cobalt)" }} dur={12} />}
+      floaties={
+        <>
+          <Shape kind="cake" depth="near" tilt={-6} style={{ top: "5%", left: "3%", width: "80px", color: "var(--color-cobalt)" }} dur={12} />
+          <Shape kind="heart" depth="mid" lgOnly tilt={10} style={{ top: "12%", right: "7%", width: "54px", color: "var(--color-magenta)" }} dur={10} delay={-4} />
+          <Shape kind="rosca" depth="mid" lgOnly tilt={8} style={{ top: "40%", right: "3%", width: "60px", color: "var(--color-rosa)" }} dur={13} delay={-6} />
+        </>
+      }
     >
       <SectionHead
         id="postres-title"

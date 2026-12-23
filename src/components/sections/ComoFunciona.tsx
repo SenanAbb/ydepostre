@@ -14,8 +14,9 @@ export function ComoFunciona() {
       scatter={{ tone: "light", count: 5, spacing: 26, seed: 9, keepClear: { x: 20, y: 0, w: 60, h: 20 }, aspect: 1.4 }}
       floaties={
         <>
-          <Shape kind="elem" style={{ top: "12%", left: "3%", width: "100px", color: "var(--color-celeste)" }} dur={12} />
-          <Shape kind="whisk" style={{ bottom: "12%", right: "5%", width: "72px", color: "var(--color-gold)" }} dur={10} delay={-3} />
+          <Shape kind="elem" depth="near" tilt={-7} style={{ top: "24%", left: "3%", width: "100px", color: "var(--color-celeste)" }} dur={12} />
+          <Shape kind="whisk" depth="near" tilt={9} style={{ bottom: "10%", right: "5%", width: "72px", color: "var(--color-gold)" }} dur={10} delay={-3} />
+          <Shape kind="heart" depth="mid" lgOnly tilt={10} style={{ top: "9%", right: "19%", width: "46px", color: "var(--color-rosa)" }} dur={9} delay={-4} />
         </>
       }
     >

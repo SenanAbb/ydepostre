@@ -58,8 +58,10 @@ export function Recetarios() {
       scatter={{ tone: "magenta", count: 4, spacing: 28, seed: 11, keepClear: { x: 20, y: 0, w: 60, h: 20 }, aspect: 1.2 }}
       floaties={
         <>
-          <Shape kind="rosca" style={{ top: "9%", right: "4%", width: "92px", color: "var(--color-cobalt)" }} dur={11} />
-          <Shape kind="elem" style={{ bottom: "8%", left: "2%", width: "110px", color: "var(--color-magenta)" }} dur={13} delay={-4} />
+          <Shape kind="rosca" depth="near" tilt={-6} style={{ top: "8%", right: "4%", width: "92px", color: "var(--color-cobalt)" }} dur={11} />
+          <Shape kind="elem" depth="near" tilt={8} style={{ bottom: "8%", left: "2%", width: "110px", color: "var(--color-magenta)" }} dur={13} delay={-4} />
+          <Shape kind="cake" depth="far" lgOnly tilt={-9} style={{ top: "13%", left: "17%", width: "56px", color: "var(--color-gold)" }} dur={12} delay={-3} />
+          <Shape kind="heart" depth="mid" lgOnly tilt={12} style={{ top: "20%", left: "81%", width: "46px", color: "var(--color-magenta)" }} dur={10} delay={-5} />
         </>
       }
     >

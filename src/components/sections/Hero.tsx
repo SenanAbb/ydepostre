@@ -19,9 +19,11 @@ export function Hero() {
       scatter={{ tone: "rosa", count: 6, spacing: 24, seed: 3, aspect: 1.5 }}
       floaties={
         <>
-          <Shape kind="whisk" style={{ top: "18%", left: "3%", width: "64px", color: "var(--color-gold)" }} dur={10} />
-          <Shape kind="elem" style={{ bottom: "26%", left: "1%", width: "104px", color: "var(--color-rosa)" }} dur={12} delay={-3} />
-          <Shape kind="heart" style={{ top: "12%", right: "3%", width: "60px", color: "var(--color-magenta)" }} dur={9} delay={-5} />
+          <Shape kind="whisk" depth="near" tilt={-8} style={{ top: "16%", left: "4%", width: "64px", color: "var(--color-gold)" }} dur={10} />
+          <Shape kind="elem" depth="near" tilt={6} style={{ bottom: "24%", left: "1%", width: "104px", color: "var(--color-rosa)" }} dur={12} delay={-3} />
+          <Shape kind="heart" depth="near" tilt={10} style={{ top: "11%", right: "3%", width: "60px", color: "var(--color-magenta)" }} dur={9} delay={-5} />
+          <Shape kind="rosca" depth="far" lgOnly tilt={-12} style={{ top: "78%", left: "47%", width: "52px", color: "var(--color-gold)" }} dur={13} delay={-2} />
+          <Shape kind="cake" depth="mid" lgOnly tilt={7} style={{ top: "69%", left: "80%", width: "58px", color: "var(--color-cobalt)" }} dur={11} delay={-6} />
         </>
       }
     >

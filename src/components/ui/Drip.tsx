@@ -84,6 +84,20 @@ function dripPath({ x, len, w }: DripShape): string {
   );
 }
 
+/** Cuerpo de la gota sin el cuello cóncavo: base del sombreado de volumen (no tiene costura con la banda). */
+function stemPath({ x, len, w }: DripShape): string {
+  const r = w / 2;
+  const end = BAND + len - r;
+  return `M${x} ${BAND + 18} V${end} a${r} ${r} 0 0 0 ${w} 0 V${BAND + 18}Z`;
+}
+
+/** Reflejo del glaseado: trazo fino en el lado izquierdo (la luz viene de arriba a la izquierda). */
+function shinePath({ x, len, w }: DripShape): string {
+  const top = BAND + 16;
+  const bottom = BAND + len - w * 0.55;
+  return `M${x + w * 0.28} ${top} V${Math.max(top + 4, bottom)}`;
+}
+
 function dropletPath({ cx, cy, s }: Droplet): string {
   return (
     `M${cx} ${cy - s * 1.7} C${cx + s * 0.3} ${cy - s * 0.9} ${cx + s} ${cy - s * 0.4} ${cx + s} ${cy + s * 0.15}` +
@@ -98,8 +112,19 @@ export function Drip() {
       <div className="drip-row">
         {TILES.map((tile, t) => (
           <svg key={t} className="drip-tile" viewBox={`0 0 ${TILE_W} ${TILE_H}`}>
+            <defs>
+              {/* Volumen: el lado inferior derecho se oscurece apenas, como una gota abombada */}
+              <linearGradient id={`drip-shade-${t}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0.5" stopColor="#162163" stopOpacity="0" />
+                <stop offset="1" stopColor="#162163" stopOpacity="0.07" />
+              </linearGradient>
+            </defs>
             {tile.drips.map((d, i) => (
-              <path key={d.x} className="blob" d={dripPath(d)} style={{ animationDelay: `${-(i + t * 3) * 0.85}s` }} />
+              <g key={d.x} className="blob" style={{ animationDelay: `${-(i + t * 3) * 0.85}s` }}>
+                <path d={dripPath(d)} />
+                <path d={stemPath(d)} fill={`url(#drip-shade-${t})`} />
+                <path d={shinePath(d)} className="drip-shine" />
+              </g>
             ))}
             {tile.droplets.map((d, i) => (
               <path key={d.cx} className="droplet" d={dropletPath(d)} style={{ animationDelay: `${-(i + t * 2) * 1.7}s` }} />

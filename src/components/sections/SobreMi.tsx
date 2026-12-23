@@ -15,7 +15,13 @@ export function SobreMi() {
       edge="drip"
       labelledBy="historia-title"
       scatter={{ tone: "rosa", count: 5, spacing: 26, seed: 17, aspect: 1.4 }}
-      floaties={<Shape kind="elem" style={{ top: "8%", right: "4%", width: "104px", color: "var(--color-rosa)" }} dur={12} />}
+      floaties={
+        <>
+          <Shape kind="elem" depth="near" tilt={8} style={{ top: "7%", right: "4%", width: "104px", color: "var(--color-rosa)" }} dur={12} />
+          <Shape kind="cake" depth="far" lgOnly tilt={-8} style={{ bottom: "3%", left: "19%", width: "50px", color: "var(--color-cobalt)" }} dur={12} delay={-3} />
+          <Shape kind="rosca" depth="mid" lgOnly tilt={10} style={{ bottom: "7%", left: "58%", width: "46px", color: "var(--color-gold)" }} dur={11} delay={-5} />
+        </>
+      }
     >
       <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">
         <Reveal variant="photo" className="mx-auto w-full max-w-[28rem] md:max-w-none">

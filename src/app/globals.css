@@ -406,6 +406,10 @@
   line-height: 0;
   pointer-events: none;
   color: var(--surface-bg);
+  /* Relieve: sombra tintada con el cobalto de marca (contacto corta + ambiente suave), proyectadas sobre la sección siguiente.
+     El clip-path recorta solo por arriba (no oscurece la sección de la que cuelga) y deja salir la sombra por abajo. */
+  filter: drop-shadow(0 1px 2px rgb(22 33 99 / 0.16)) drop-shadow(0 6px 6px rgb(22 33 99 / 0.1));
+  clip-path: inset(3px 0 -40px 0);
 }
 .drip-band {
   height: calc(38px * var(--gfx-k));
@@ -418,6 +422,13 @@
   display: flex;
   width: max-content;
   transform: translateX(-50%);
+}
+.drip-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.28;
+  stroke-width: 2.5;
+  stroke-linecap: round;
 }
 .drip-tile {
   flex: none;
@@ -442,6 +453,9 @@
   overflow: hidden;
   pointer-events: none;
   color: var(--surface-bg);
+  /* Misma sombra tintada y suave que el goteo (.drip), recortada por arriba para no oscurecer su sección. */
+  filter: drop-shadow(0 1px 2px rgb(22 33 99 / 0.14)) drop-shadow(0 5px 6px rgb(22 33 99 / 0.09));
+  clip-path: inset(3px 0 -40px 0);
 }
 .wave-layer {
   position: absolute;
@@ -528,9 +542,30 @@
 .shape {
   position: absolute;
   display: none;
+  /* Profundidad: sombra tintada con el cobalto de marca; crece con la cercanía (filtro en el contenedor de la forma,
+     porque en la máscara interior la sombra se perdería). */
+  --amp: 12px;
+  --dx: 3px;
+  filter: drop-shadow(0 2px 2px rgb(22 33 99 / 0.13)) drop-shadow(0 7px 7px rgb(22 33 99 / 0.09));
+}
+.shape[data-depth="far"] {
+  --amp: 7px;
+  --dx: 2px;
+  opacity: 0.8;
+  filter: drop-shadow(0 1px 1px rgb(22 33 99 / 0.1)) drop-shadow(0 4px 4px rgb(22 33 99 / 0.06));
+}
+.shape[data-depth="near"] {
+  --amp: 17px;
+  --dx: 5px;
+  filter: drop-shadow(0 3px 3px rgb(22 33 99 / 0.16)) drop-shadow(0 12px 12px rgb(22 33 99 / 0.11));
 }
 @media (min-width: 48rem) {
-  .shape {
+  .shape:not([data-lg]) {
+    display: block;
+  }
+}
+@media (min-width: 64rem) {
+  .shape[data-lg] {
     display: block;
   }
 }
@@ -540,6 +575,7 @@
 }
 /* Silueta de utensilios (elem.svg) teñible con currentColor */
 .shape-elem {
+  width: 100%;
   aspect-ratio: 246 / 219.5;
   background-color: currentColor;
   -webkit-mask: url("/brand/elem.svg") center / contain no-repeat;
@@ -721,10 +757,10 @@
   @keyframes floaty {
     0%,
     100% {
-      transform: translateY(0) rotate(0deg);
+      transform: translate(0, 0) rotate(0deg);
     }
     50% {
-      transform: translateY(-14px) rotate(4deg);
+      transform: translate(var(--dx, 0px), calc(-1 * var(--amp, 14px))) rotate(4deg);
     }
   }
   @keyframes ooze {

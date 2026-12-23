@@ -11,16 +11,21 @@ type Props = {
   /** Duración y desfase del flotado (s). */
   dur?: number;
   delay?: number;
+  /** Profundidad: "far" (lejos: más pequeña de efecto, sombra mínima, flota poco), "mid" o "near" (cerca: sombra marcada, flota más). */
+  depth?: "far" | "mid" | "near";
+  /** Inclinación inicial en grados (cada pieza con la suya: composición menos rígida). */
+  tilt?: number;
+  /** Solo desde 1024 px: las piezas cercanas al centro (secundarias) no se muestran en tableta, donde taparían texto. */
+  lgOnly?: boolean;
 };
 
 /** Forma decorativa flotante. Oculta en móvil; el flotado solo corre con la sección a la vista. */
-export function Shape({ kind, style, dur = 9, delay = 0 }: Props) {
-  const css = { ...style, "--dur": `${dur}s`, "--delay": `${delay}s` } as CSSProperties;
-  if (kind === "elem") return <div className="shape shape-elem" style={css} />;
-  const Icon = icons[kind];
+export function Shape({ kind, style, dur = 9, delay = 0, depth = "mid", tilt = 0, lgOnly = false }: Props) {
+  const css = { ...style, rotate: `${tilt}deg`, "--dur": `${dur}s`, "--delay": `${delay}s` } as CSSProperties;
+  const Icon = kind === "elem" ? null : icons[kind];
   return (
-    <div className="shape" style={css}>
-      <Icon />
+    <div className="shape" data-depth={depth} data-lg={lgOnly || undefined} style={css}>
+      {Icon ? <Icon /> : <div className="shape-elem" />}
     </div>
   );
 }
