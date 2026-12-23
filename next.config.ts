@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
-/** Host del bucket público de imágenes (R2), para que next/image pueda optimizarlas. En desarrollo se sirven por /media. */
-const r2Host = process.env.R2_PUBLIC_URL ? new URL(process.env.R2_PUBLIC_URL) : null;
+/** Host del bucket público de imágenes (Neon Object Storage), para que next/image pueda optimizarlas. En desarrollo se sirven por /media. */
+const storageHost = process.env.AWS_ENDPOINT_URL_S3 ? new URL(process.env.AWS_ENDPOINT_URL_S3) : null;
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     formats: ["image/avif", "image/webp"],
-    remotePatterns: r2Host ? [{ protocol: r2Host.protocol.replace(":", "") as "https" | "http", hostname: r2Host.hostname }] : [],
+    remotePatterns: storageHost ? [{ protocol: storageHost.protocol.replace(":", "") as "https" | "http", hostname: storageHost.hostname, pathname: "/recetarios-public/**" }] : [],
   },
   turbopack: {
     rules: {

@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { FormError } from "@/components/ui/FormError";
 import { sendJson } from "@/lib/api-client";
-import { MAX_PDF_BYTES } from "@/lib/recetarios/schema";
+import { MAX_PDF_BYTES } from "@/lib/recetarios/rules";
 import type { AdminRecetario } from "@/lib/recetarios/dto";
 
 type Draft = NonNullable<AdminRecetario["draft"]>;
@@ -20,7 +20,7 @@ const STATE: Record<Draft["processing"], string> = {
 };
 
 /**
- * Subida del PDF y su procesado. El PDF va a almacenamiento PRIVADO (con R2, directo desde el navegador con una URL
+ * Subida del PDF y su procesado. El PDF va a almacenamiento PRIVADO (con Neon, directo desde el navegador con una URL
  * firmada) y el servidor genera portada, páginas de muestra y miniaturas desenfocadas. El PDF nunca se publica.
  */
 export function PdfSection({ recetarioId, draft, onChanged }: { recetarioId: string; draft: Draft; onChanged: () => void }) {

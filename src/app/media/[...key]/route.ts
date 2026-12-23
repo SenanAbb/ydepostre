@@ -4,7 +4,7 @@ import { isLocalStorage } from "@/lib/storage";
 const TYPES: Record<string, string> = { webp: "image/webp", png: "image/png", jpg: "image/jpeg" };
 
 /**
- * Sirve la zona PÚBLICA del almacenamiento local (solo desarrollo). Con R2 las imágenes salen de su propio dominio y
+ * Sirve la zona PÚBLICA del almacenamiento local (solo desarrollo). Con Neon las imágenes salen de su propio dominio y
  * esta ruta no existe. Las claves incluyen un identificador de cada procesado, por eso la caché puede ser eterna.
  */
 export async function GET(_request: Request, ctx: RouteContext<"/media/[...key]">) {
