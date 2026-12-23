@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { useSession } from "@/components/auth/SessionProvider";
+import { isAdmin } from "@/lib/auth/roles";
 import { cn } from "@/lib/cn";
+import { ADMIN_NAV_ITEM } from "@/lib/content";
 
 /**
  * Avatar con menú desplegable: cuenta y cerrar sesión. Se cierra con Esc, clic
@@ -64,6 +66,11 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
                 Mis recetarios
               </Link>
             </>
+          ) : null}
+          {compact && isAdmin(user.role) ? (
+            <Link href={ADMIN_NAV_ITEM.href} onClick={() => setOpen(false)} className={item}>
+              Administración
+            </Link>
           ) : null}
           <Link href="/mi-cuenta" onClick={() => setOpen(false)} className={item}>
             Mi cuenta

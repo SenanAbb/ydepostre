@@ -41,7 +41,7 @@ export function ComoFunciona() {
               {s.n}
             </span>
             <h3 className="mt-3 text-h3">{s.title}</h3>
-            <p className="mt-2 text-[0.97rem] text-rosa-200">{s.text}</p>
+            <p className="mt-2 text-[0.97rem] text-on-cobalt-soft">{s.text}</p>
           </Reveal>
         ))}
       </ol>

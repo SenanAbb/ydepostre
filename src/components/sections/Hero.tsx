@@ -47,7 +47,7 @@ export function Hero() {
               </span>
               <span className="enter-ltr relative block" style={{ "--d": "330ms" } as React.CSSProperties}>
                 {/* Letras algo más inclinadas que la mancha */}
-                <Image src={logo} alt="¿Y de Postre?" priority className="h-auto w-full -rotate-3" />
+                <Image src={logo} alt="¿Y de Postre?" priority className="h-auto w-full -rotate-3 dark:brightness-0 dark:invert" />
                 <span className="sr-only"> — recetarios de repostería artesanal en PDF</span>
               </span>
             </span>

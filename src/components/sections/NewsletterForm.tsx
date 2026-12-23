@@ -41,15 +41,15 @@ export function NewsletterForm() {
         <span className="mx-auto grid size-12 place-items-center rounded-full bg-gold-300 text-cobalt-900">
           <CheckIcon className="size-6" />
         </span>
-        <p className="mt-3 text-lg font-semibold text-crema-50">¡Ya casi! Revisa tu correo</p>
-        <p className="mt-1 text-sm text-rosa-200">Te he enviado un mensaje para confirmar tu suscripción.</p>
+        <p className="mt-3 text-lg font-semibold text-on-cobalt">¡Ya casi! Revisa tu correo</p>
+        <p className="mt-1 text-sm text-on-cobalt-soft">Te he enviado un mensaje para confirmar tu suscripción.</p>
       </div>
     );
   }
 
   const emailId = `${uid}-email`;
   const consentId = `${uid}-consent`;
-  const field = "w-full rounded-full border-2 bg-white/10 px-5 py-3.5 text-crema-50 placeholder:text-rosa-200/80";
+  const field = "w-full rounded-full border-2 bg-white/10 px-5 py-3.5 text-on-cobalt placeholder:text-on-cobalt-soft/80";
 
   return (
     <form onSubmit={onSubmit} noValidate className="mt-8 text-left">
@@ -78,7 +78,7 @@ export function NewsletterForm() {
         {errors.email}
       </p>
 
-      <label htmlFor={consentId} className="mt-2 flex cursor-pointer items-start gap-3 text-[0.9rem] leading-snug text-rosa-200">
+      <label htmlFor={consentId} className="mt-2 flex cursor-pointer items-start gap-3 text-[0.9rem] leading-snug text-on-cobalt-soft">
         <input
           id={consentId}
           name="consent"

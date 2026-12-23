@@ -64,7 +64,7 @@ export function ChefCarousel({ slides }: { slides: readonly Slide[] }) {
   }, [running, total, index]);
 
   const circleBtn =
-    "grid size-11 place-items-center rounded-full bg-crema-50/92 text-cobalt shadow-md backdrop-blur-sm transition-[transform,background-color] duration-200 active:scale-95 [@media(hover:hover)]:hover:bg-white";
+    "grid size-11 place-items-center rounded-full bg-crema-50/92 text-cobalt shadow-md backdrop-blur-sm transition-[transform,background-color] duration-200 active:scale-95 [@media(hover:hover)]:hover:bg-crema-50";
 
   return (
     <div

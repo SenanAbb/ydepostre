@@ -87,7 +87,7 @@ export function Header() {
     >
       <div className="wrap flex h-(--header-h) items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <Link href="/" aria-label="¿Y de Postre? — inicio" className="flex min-h-11 shrink-0 items-center lg:justify-self-start" onClick={goTop}>
-          <Image src={logo} alt="" priority className="h-9 w-auto lg:h-10" />
+          <Image src={logo} alt="" priority className="h-9 w-auto lg:h-10 dark:brightness-0 dark:invert" />
         </Link>
 
         <nav aria-label="Principal" className="hidden items-center gap-5 whitespace-nowrap lg:flex xl:gap-7">
@@ -163,7 +163,7 @@ export function Header() {
       >
         <div className="wrap flex h-full flex-col pb-8">
           <div className="flex h-(--header-h) items-center justify-between">
-            <Image src={logo} alt="¿Y de Postre?" className="h-9 w-auto" />
+            <Image src={logo} alt="¿Y de Postre?" className="h-9 w-auto dark:brightness-0 dark:invert" />
             <button
               type="button"
               onClick={closeMenu}

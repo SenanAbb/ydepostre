@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { PageTransition } from "@/components/motion/PageTransition";
 
+import { Wave } from "./Wave";
+
 type Props = { eyebrow: string; title: ReactNode; lead?: string; children: ReactNode };
 
 /** Estructura común de las páginas interiores: transición de página, cabecera con título y contenido. */
@@ -11,7 +13,7 @@ export function PageShell({ eyebrow, title, lead, children }: Props) {
       <main
         id="contenido"
         data-surface="crema"
-        className="min-h-[70svh] pb-16 pt-[calc(var(--header-h)+2rem)] sm:pb-20"
+        className="relative min-h-[70svh] pb-16 pt-[calc(var(--header-h)+2rem)] sm:pb-20"
       >
         <div className="wrap">
           <header className="enter mb-8 max-w-[60ch] md:mb-10">
@@ -21,6 +23,7 @@ export function PageShell({ eyebrow, title, lead, children }: Props) {
           </header>
           {children}
         </div>
+        <Wave />
       </main>
     </PageTransition>
   );

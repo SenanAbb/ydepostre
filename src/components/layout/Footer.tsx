@@ -11,7 +11,7 @@ import { WHATSAPP, whatsappUrl } from "@/lib/site";
 
 import { CopyrightYear } from "./CopyrightYear";
 
-const linkClass = "flex min-h-11 items-center text-[0.95rem] text-rosa-200 transition-colors hover:text-white";
+const linkClass = "flex min-h-11 items-center text-[0.95rem] text-on-cobalt-soft transition-colors hover:text-white";
 
 /** Pie de página. PLACEHOLDER-PROD: links definitivos y datos de contacto pendientes de la clienta. */
 export function Footer() {
@@ -28,7 +28,7 @@ export function Footer() {
               href={INSTAGRAM.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 flex min-h-11 w-fit items-center gap-2 text-[0.95rem] text-rosa-200 transition-colors hover:text-white"
+              className="mt-2 flex min-h-11 w-fit items-center gap-2 text-[0.95rem] text-on-cobalt-soft transition-colors hover:text-white"
             >
               <InstagramIcon className="size-5" />
               {INSTAGRAM.handle}
@@ -38,7 +38,7 @@ export function Footer() {
               href={whatsappUrl()}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-11 w-fit items-center gap-2 text-[0.95rem] text-rosa-200 transition-colors hover:text-white"
+              className="flex min-h-11 w-fit items-center gap-2 text-[0.95rem] text-on-cobalt-soft transition-colors hover:text-white"
             >
               <WhatsAppIcon className="size-5" />
               {WHATSAPP.display ?? "Escríbenos por WhatsApp"}
@@ -48,7 +48,7 @@ export function Footer() {
               href={POSTRES_MENU.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-11 w-fit items-center text-[0.95rem] text-rosa-200 underline-offset-2 transition-colors hover:text-white hover:underline"
+              className="flex min-h-11 w-fit items-center text-[0.95rem] text-on-cobalt-soft underline-offset-2 transition-colors hover:text-white hover:underline"
             >
               {POSTRES_MENU.label}
               <span className="sr-only">(se abre en otra pestaña)</span>

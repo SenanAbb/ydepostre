@@ -53,6 +53,7 @@ export const ACCOUNT_SECTIONS = [
   { href: "/mi-cuenta", label: "Mi perfil", icon: "user" },
   { href: "/mi-cuenta/compras", label: "Compras y pagos", icon: "card" },
   { href: "/mi-cuenta/comunicaciones", label: "Comunicaciones", icon: "mail" },
+  { href: "/mi-cuenta/preferencias", label: "Preferencias", icon: "sun" },
   { href: "/mi-cuenta/seguridad", label: "Seguridad", icon: "lock" },
 ] as const;
 
@@ -65,6 +66,8 @@ export const ACCOUNT_DANGER = { href: "/mi-cuenta/zona-de-peligro", label: "Zona
 /** Secciones del panel de administración. */
 export const ADMIN_SECTIONS = [
   { href: "/admin", label: "Resumen", icon: "shield" },
+  { href: "/admin/recetarios", label: "Recetarios", icon: "book" },
+  { href: "/admin/usuarios", label: "Usuarios", icon: "user" },
   { href: "/admin/solicitudes-eliminacion", label: "Solicitudes de eliminación", icon: "alert" },
 ] as const;
 
@@ -76,14 +79,15 @@ export const STATS = [
   { value: "15 años", label: "de tradición" },
 ] as const;
 
-/** Página del PDF en la vista previa: las de muestra son nítidas; el resto, miniaturas ya desenfocadas (ver scripts/recetarios-assets.py). */
+/** Página del PDF en la vista previa: las de muestra son nítidas; el resto, miniaturas ya desenfocadas al procesar el PDF (lib/recetarios/process.ts). */
 export type PreviewPage = { src: string; width: number; height: number; locked: boolean };
 
 export type Recetario = {
   slug: string;
   title: string;
   premium: boolean;
-  rating: number;
+  /** Valoración media (de las reseñas). `null` mientras el recetario no tiene reseñas. */
+  rating: number | null;
   blurb: string;
   /** Línea corta para las tarjetas (cada recetario cuenta lo suyo: sabores, tamaños, variantes…). */
   summary: string;
@@ -107,87 +111,8 @@ export type Recetario = {
 };
 
 type Generated = { cover: StaticImageData; hero: StaticImageData; pages: PreviewPage[]; pdfMB: number };
+/** Imágenes de los postres de ejemplo de las reseñas (PLACEHOLDER-PROD: las reseñas reales las gestionará la clienta desde el admin). */
 const gen = assets as unknown as Record<string, Generated>;
-/** Portada y páginas de cada recetario, generadas desde sus PDF (los PDF nunca se publican): `npm run recetarios`. */
-const art = (slug: string) => ({ illustration: gen[slug].hero, cover: gen[slug].cover, pages: gen[slug].pages, pdfMB: gen[slug].pdfMB });
-
-/**
- * Recetarios reales (contenido de los PDF de la clienta).
- * PLACEHOLDER-PROD: precios, valoración y `premium` por decidir (TBD); la clienta los edita desde el admin.
- */
-export const RECETARIOS: Recetario[] = [
-  {
-    slug: "quesillos",
-    title: "Quesillos",
-    premium: false, // TBD
-    rating: 4.9, // PLACEHOLDER-PROD
-    usd: 9.9, // PLACEHOLDER-PROD
-    blurb: "El quesillo cremoso con su caramelo, paso a paso y en dos tamaños de molde.",
-    summary: "1 receta · 2 tamaños",
-    highlights: [
-      { value: "1", label: "receta" },
-      { value: "2", label: "tamaños" },
-      { value: "4", label: "páginas" },
-    ],
-    inside: [
-      { label: "Tamaños", items: ["Molde de 16 cm", "Molde de 22 cm"] },
-      { label: "Paso a paso", items: ["Caramelo", "Mezcla de quesillo", "Horneado", "Desmoldado"] },
-    ],
-    includes: ["Ingredientes con cantidades para cada tamaño", "Paso a paso con ilustraciones", "Carta de la pastelera"],
-    reviewed: ["Quesillo"],
-    ...art("quesillos"),
-  },
-  {
-    slug: "pan-de-jamon",
-    title: "Pan de jamón",
-    premium: false, // TBD
-    rating: 4.8, // PLACEHOLDER-PROD
-    usd: 14.9, // PLACEHOLDER-PROD
-    blurb: "La masa de pan de jamón que su pastelera usa desde hace más de 4 años, a mano o a máquina.",
-    summary: "1 masa base · 3 variantes",
-    highlights: [
-      { value: "1", label: "masa base" },
-      { value: "3", label: "variantes" },
-      { value: "13", label: "páginas" },
-    ],
-    inside: [
-      { label: "Versiones", items: ["Pan de jamón", "Rolls de pan de jamón", "Mini pan de jamón", "Mix navideño (opcional)"] },
-      { label: "Proceso", items: ["Masa y relleno", "Amasado a mano y a máquina", "Armado", "Leudado", "Horneado"] },
-    ],
-    includes: ["Ingredientes con cantidades de cada versión", "Paso a paso con ilustraciones", "Tips y recomendaciones de la pastelera", "Carta de la pastelera"],
-    reviewed: ["Pan de jamón"],
-    ...art("pan-de-jamon"),
-  },
-  {
-    slug: "cheesecakes",
-    title: "Cheesecakes",
-    premium: false, // TBD
-    rating: 5.0, // PLACEHOLDER-PROD
-    usd: 14.9, // PLACEHOLDER-PROD
-    blurb: "Cuatro cheesecakes de pastelería, en dos tamaños y con las cantidades listas para multiplicar.",
-    summary: "4 sabores · 2 tamaños",
-    highlights: [
-      { value: "4", label: "sabores" },
-      { value: "2", label: "tamaños" },
-      { value: "14", label: "páginas" },
-    ],
-    inside: [
-      { label: "Sabores", items: ["Fresas", "Pistacho", "Oreo", "Brownie"] },
-      { label: "Tamaños", items: ["Molde de 16 cm", "Molde de 24 cm"] },
-      { label: "Y además", items: ["Cómo decorar cada cheesecake"] },
-    ],
-    includes: [
-      "Tabla de cantidades de x1 a x5 para multiplicar la receta",
-      "Paso a paso con ilustraciones",
-      "Tips y recomendaciones de la pastelera",
-      "Carta de la pastelera",
-    ],
-    reviewed: ["Cheesecake de pistacho"],
-    ...art("cheesecakes"),
-  },
-];
-
-/** Métodos de pago: tarjeta/PayPal automáticos; Pago Móvil/Zelle con comprobante; USDT automático. */
 export const PAYMENT_METHODS = ["Tarjeta", "PayPal", "Pago Móvil", "Zelle", "USDT"] as const;
 
 export const GALERIA = [

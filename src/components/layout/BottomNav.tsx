@@ -2,11 +2,48 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 import { useSession } from "@/components/auth/SessionProvider";
+import { useConsent } from "@/components/consent/ConsentProvider";
 import { isActive, NAV_ICONS } from "./navigation";
 import { useAccountNav } from "./useAccountNav";
+
+const HINT_KEY = "ydp_tabbar_hint";
+
+/**
+ * Globo de una sola vez (por dispositivo) que avisa de que el menú vive en la barra inferior. Espera a que se
+ * haya resuelto el aviso de cookies (que ocupa el mismo sitio) y se va solo a los 7 s o al tocarlo.
+ */
+function TabbarHint() {
+  const { consent } = useConsent();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (!consent || localStorage.getItem(HINT_KEY)) return;
+    const show = setTimeout(() => setVisible(true), 900);
+    return () => clearTimeout(show);
+  }, [consent]);
+
+  useEffect(() => {
+    if (!visible) return;
+    localStorage.setItem(HINT_KEY, "1");
+    const hide = setTimeout(() => setVisible(false), 7000);
+    return () => clearTimeout(hide);
+  }, [visible]);
+
+  if (!visible) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => setVisible(false)}
+      className="tabbar-hint enter lg:hidden"
+      style={{ viewTransitionName: "tabbar-hint" }}
+    >
+      Tu menú está aquí abajo
+    </button>
+  );
+}
 
 /**
  * Barra de pestañas inferior (móvil y tablet con sesión): píldora flotante y minimalista; la pestaña activa se
@@ -26,6 +63,7 @@ export function BottomNav() {
     <>
       <div aria-hidden="true" className="h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-cobalt-900 lg:hidden" />
       {/* viewTransitionName: la barra queda fuera del fundido entre páginas (si no, parpadea al navegar) */}
+      <TabbarHint />
       <nav aria-label="Mi cuenta" className="tabbar lg:hidden" style={{ viewTransitionName: "tabbar" }}>
         <ul className="tabbar-list" style={{ "--n": items.length, "--idx": Math.max(activeIndex, 0) } as CSSProperties}>
           <li aria-hidden="true" className="tabbar-pill" data-visible={activeIndex >= 0 ? "" : undefined} />

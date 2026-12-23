@@ -2,17 +2,18 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import { RECETARIOS, type Recetario } from "@/lib/content";
+import type { Recetario } from "@/lib/content";
+import { getFeatured } from "@/lib/recetarios/catalog";
 
 /**
  * Posición de cada libro en el abanico (x, y y anchura `w` en cqw: % del ancho del escaparate), su inclinación `r` y
  * su llegada: las laterales salen de un mazo abajo en el centro, una tras otra (`delay`); la central (`drop`) cae desde
  * arriba, opaca, y aterriza la última encima de las otras (así no las atraviesa).
  */
-const FAN: { slug: string; x: number; y: number; w: number; r: number; z: number; badge: "left" | "right"; delay: number; spin: number; drop?: boolean }[] = [
-  { slug: "quesillos", x: 0, y: 26, w: 36, r: -8, z: 1, badge: "left", delay: 450, spin: -16 },
-  { slug: "pan-de-jamon", x: 64, y: 21, w: 36, r: 7, z: 2, badge: "right", delay: 750, spin: 14 },
-  { slug: "cheesecakes", x: 29, y: 6, w: 42, r: 1.5, z: 3, badge: "right", delay: 1050, spin: 0, drop: true },
+const FAN: { x: number; y: number; w: number; r: number; z: number; badge: "left" | "right"; delay: number; spin: number; drop?: boolean }[] = [
+  { x: 0, y: 26, w: 36, r: -8, z: 1, badge: "left", delay: 450, spin: -16 },
+  { x: 64, y: 21, w: 36, r: 7, z: 2, badge: "right", delay: 750, spin: 14 },
+  { x: 29, y: 6, w: 42, r: 1.5, z: 3, badge: "right", delay: 1050, spin: 0, drop: true },
 ];
 /** Centro del mazo, en cqw. */
 const DECK = { x: 50, y: 78 };
@@ -62,14 +63,15 @@ function Book({ r, f }: { r: Recetario; f: (typeof FAN)[number] }) {
  * Escaparate del hero: las portadas reales de los recetarios en abanico, cada una con el sello ilustrado de su postre.
  * Es el producto, no una foto de ambiente. Cada portada lleva a su recetario.
  */
-export function HeroShowcase() {
+export async function HeroShowcase() {
+  // Los destacados en orden manual; si falta alguno (archivado o sin publicar), entran los siguientes más recientes.
+  const featured = await getFeatured(FAN.length);
   return (
     <div className="hero-stage" role="group" aria-label="Nuestros recetarios">
       <span aria-hidden="true" className="hero-halo" />
-      {FAN.map((f) => {
-        const r = RECETARIOS.find((x) => x.slug === f.slug);
-        return r ? <Book key={f.slug} r={r} f={f} /> : null;
-      })}
+      {featured.map((r, i) => (
+        <Book key={r.slug} r={r} f={FAN[i]} />
+      ))}
     </div>
   );
 }
