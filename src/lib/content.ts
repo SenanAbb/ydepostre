@@ -5,10 +5,8 @@
  */
 import type { StaticImageData } from "next/image";
 
-import hero from "@/assets/img/hero/pina-invertida.webp";
-import clasicos from "@/assets/img/recetarios/clasicos-tres-leches.webp";
-import roscas from "@/assets/img/recetarios/roscas-horneados.webp";
-import pieLimon from "@/assets/img/recetarios/pie-limon-tartas.webp";
+import assets from "./recetarios.generated.json";
+
 import tortaCumple from "@/assets/img/galeria/torta-cumple.webp";
 import tartaFresa from "@/assets/img/galeria/tarta-fresa.webp";
 import roscaCrema from "@/assets/img/galeria/rosca-crema.webp";
@@ -48,8 +46,6 @@ export const ACCOUNT_NAV = [
   { href: "/mi-perfil", label: "Mi perfil", short: "Perfil", icon: "user", top: false },
 ] as const;
 
-export const heroImage = { src: hero, alt: "Bizcocho de piña invertido con una cereza, sobre fondo azul" };
-
 /** PLACEHOLDER-PROD: cifras inventadas, confirmar con la clienta. */
 export const STATS = [
   { value: "+50", label: "recetas probadas" },
@@ -58,58 +54,114 @@ export const STATS = [
   { value: "15 años", label: "de tradición" },
 ] as const;
 
+/** Página del PDF en la vista previa: las de muestra son nítidas; el resto, miniaturas ya desenfocadas (ver scripts/recetarios-assets.py). */
+export type PreviewPage = { src: string; width: number; height: number; locked: boolean };
+
 export type Recetario = {
   slug: string;
   title: string;
   premium: boolean;
   rating: number;
-  recipes: number;
   blurb: string;
+  /** Línea corta para las tarjetas (cada recetario cuenta lo suyo: sabores, tamaños, variantes…). */
+  summary: string;
+  /** Cifras destacadas de la vista previa. */
+  highlights: { value: string; label: string }[];
+  /** Qué hay dentro, en grupos (sabores, tamaños, versiones…). */
+  inside: { label: string; items: string[] }[];
+  /** Qué incluye el PDF. */
+  includes: string[];
+  /** Postres cuyas reseñas se muestran en la vista previa (coinciden con `Resena.dessert`). */
+  reviewed: string[];
   usd: number;
   oldUsd?: number;
-  image: StaticImageData;
-  alt: string;
-  position?: string;
+  /** Ilustración del postre (sello redondo del hero y miniatura de reseñas). */
+  illustration: StaticImageData;
+  /** Portada del PDF (es la imagen del recetario en tarjetas y cabecera). */
+  cover: StaticImageData;
+  pages: PreviewPage[];
+  /** Peso del PDF original, en MB. */
+  pdfMB: number;
 };
 
-/** PLACEHOLDER-PROD: catálogo de ejemplo (títulos, precios y nº de recetas inventados). */
+type Generated = { cover: StaticImageData; hero: StaticImageData; pages: PreviewPage[]; pdfMB: number };
+const gen = assets as unknown as Record<string, Generated>;
+/** Portada y páginas de cada recetario, generadas desde sus PDF (los PDF nunca se publican): `npm run recetarios`. */
+const art = (slug: string) => ({ illustration: gen[slug].hero, cover: gen[slug].cover, pages: gen[slug].pages, pdfMB: gen[slug].pdfMB });
+
+/**
+ * Recetarios reales (contenido de los PDF de la clienta).
+ * PLACEHOLDER-PROD: precios, valoración y `premium` por decidir (TBD); la clienta los edita desde el admin.
+ */
 export const RECETARIOS: Recetario[] = [
   {
-    slug: "clasicos-de-la-abuela",
-    title: "Clásicos de la abuela",
-    premium: true,
-    rating: 4.9,
-    recipes: 18,
-    blurb: "Tres leches, quesillo y marquesa. Los de toda la vida, al detalle.",
-    usd: 19.9,
-    oldUsd: 24.9,
-    image: clasicos,
-    alt: "Porción de tres leches con una cuchara, sobre un plato con borde dorado",
-    position: "50% 45%",
+    slug: "quesillos",
+    title: "Quesillos",
+    premium: false, // TBD
+    rating: 4.9, // PLACEHOLDER-PROD
+    usd: 9.9, // PLACEHOLDER-PROD
+    blurb: "El quesillo cremoso con su caramelo, paso a paso y en dos tamaños de molde.",
+    summary: "1 receta · 2 tamaños",
+    highlights: [
+      { value: "1", label: "receta" },
+      { value: "2", label: "tamaños" },
+      { value: "4", label: "páginas" },
+    ],
+    inside: [
+      { label: "Tamaños", items: ["Molde de 16 cm", "Molde de 22 cm"] },
+      { label: "Paso a paso", items: ["Caramelo", "Mezcla de quesillo", "Horneado", "Desmoldado"] },
+    ],
+    includes: ["Ingredientes con cantidades para cada tamaño", "Paso a paso con ilustraciones", "Carta de la pastelera"],
+    reviewed: ["Quesillo"],
+    ...art("quesillos"),
   },
   {
-    slug: "roscas-y-horneados",
-    title: "Roscas y horneados",
-    premium: false,
-    rating: 4.8,
-    recipes: 12,
-    blurb: "Roscas tiernas, bizcochos y panes dulces que aguantan esponjosos.",
-    usd: 12.9,
-    image: roscas,
-    alt: "Rosca decorada con crema y perlas doradas",
-    position: "50% 40%",
+    slug: "pan-de-jamon",
+    title: "Pan de jamón",
+    premium: false, // TBD
+    rating: 4.8, // PLACEHOLDER-PROD
+    usd: 14.9, // PLACEHOLDER-PROD
+    blurb: "La masa de pan de jamón que su pastelera usa desde hace más de 4 años, a mano o a máquina.",
+    summary: "1 masa base · 3 variantes",
+    highlights: [
+      { value: "1", label: "masa base" },
+      { value: "3", label: "variantes" },
+      { value: "13", label: "páginas" },
+    ],
+    inside: [
+      { label: "Versiones", items: ["Pan de jamón", "Rolls de pan de jamón", "Mini pan de jamón", "Mix navideño (opcional)"] },
+      { label: "Proceso", items: ["Masa y relleno", "Amasado a mano y a máquina", "Armado", "Leudado", "Horneado"] },
+    ],
+    includes: ["Ingredientes con cantidades de cada versión", "Paso a paso con ilustraciones", "Tips y recomendaciones de la pastelera", "Carta de la pastelera"],
+    reviewed: ["Pan de jamón"],
+    ...art("pan-de-jamon"),
   },
   {
-    slug: "pie-de-limon-y-tartas",
-    title: "Pie de limón y tartas",
-    premium: true,
-    rating: 5.0,
-    recipes: 15,
-    blurb: "El pie de limón estrella y tartas de temporada con sus merengues.",
-    usd: 22,
-    image: pieLimon,
-    alt: "Porción de pie de limón con merengue, junto a limas",
-    position: "50% 45%",
+    slug: "cheesecakes",
+    title: "Cheesecakes",
+    premium: false, // TBD
+    rating: 5.0, // PLACEHOLDER-PROD
+    usd: 14.9, // PLACEHOLDER-PROD
+    blurb: "Cuatro cheesecakes de pastelería, en dos tamaños y con las cantidades listas para multiplicar.",
+    summary: "4 sabores · 2 tamaños",
+    highlights: [
+      { value: "4", label: "sabores" },
+      { value: "2", label: "tamaños" },
+      { value: "14", label: "páginas" },
+    ],
+    inside: [
+      { label: "Sabores", items: ["Fresas", "Pistacho", "Oreo", "Brownie"] },
+      { label: "Tamaños", items: ["Molde de 16 cm", "Molde de 24 cm"] },
+      { label: "Y además", items: ["Cómo decorar cada cheesecake"] },
+    ],
+    includes: [
+      "Tabla de cantidades de x1 a x5 para multiplicar la receta",
+      "Paso a paso con ilustraciones",
+      "Tips y recomendaciones de la pastelera",
+      "Carta de la pastelera",
+    ],
+    reviewed: ["Cheesecake de pistacho"],
+    ...art("cheesecakes"),
   },
 ];
 
@@ -158,28 +210,28 @@ export type Resena = {
 /** PLACEHOLDER-PROD: reseñas de ejemplo; las reales las gestiona la clienta desde el panel admin. */
 export const RESENAS: Resena[] = [
   {
-    text: "El tres leches más esponjoso que he probado. Repetimos en cada cumpleaños.",
+    text: "El quesillo quedó cremoso y sin burbujas. El caramelo salió a la primera.",
     who: "María G.",
-    dessert: "Tres leches",
+    dessert: "Quesillo",
     date: "12 mar 2026",
-    image: clasicos,
-    alt: "Tres leches",
+    image: gen.quesillos.hero,
+    alt: "Quesillo",
   },
   {
-    text: "El pie de limón se acabó en minutos. Punto perfecto entre ácido y dulce.",
+    text: "El cheesecake de pistacho se acabó en minutos. Punto perfecto de dulzor.",
     who: "Andrés P.",
-    dessert: "Pie de limón",
+    dessert: "Cheesecake de pistacho",
     date: "3 feb 2026",
-    image: pieLimon,
-    alt: "Pie de limón",
+    image: cheesecake,
+    alt: "Cheesecake de pistacho",
   },
   {
-    text: "La rosca quedó tierna al día siguiente. Se nota que es receta de casa.",
+    text: "El pan de jamón quedó tierno al día siguiente. Se nota que es receta de casa.",
     who: "Lucía R.",
-    dessert: "Rosca",
+    dessert: "Pan de jamón",
     date: "20 ene 2026",
-    image: roscas,
-    alt: "Rosca",
+    image: gen["pan-de-jamon"].hero,
+    alt: "Pan de jamón",
   },
 ];
 
@@ -227,9 +279,9 @@ export type OwnedStatus =
 /** PLACEHOLDER-PROD / PENDIENTE DE BACK: bibliotecas de ejemplo por id de usuario de prueba (ver lib/fake-auth.ts). */
 export const MY_RECETARIOS: Record<string, { slug: string; date: string; status: OwnedStatus }[]> = {
   "demo-1": [
-    { slug: "clasicos-de-la-abuela", date: "12 nov 2026", status: { kind: "ready", via: "Tarjeta" } },
-    { slug: "roscas-y-horneados", date: "21 dic 2026", status: { kind: "verifying", via: "Pago Móvil" } },
-    { slug: "pie-de-limon-y-tartas", date: "2 dic 2026", status: { kind: "ready", via: "Activado por la tienda" } },
+    { slug: "cheesecakes", date: "12 nov 2026", status: { kind: "ready", via: "Tarjeta" } },
+    { slug: "quesillos", date: "21 dic 2026", status: { kind: "verifying", via: "Pago Móvil" } },
+    { slug: "pan-de-jamon", date: "2 dic 2026", status: { kind: "ready", via: "Activado por la tienda" } },
   ],
   "demo-2": [],
 };

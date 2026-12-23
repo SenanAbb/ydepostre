@@ -19,11 +19,7 @@ const to = join(root, "src/assets/img");
 // [origen, destino, ancho máximo, calidad]
 const jobs = [
   // Hero
-  ["tartas/branding/IMG_2366.webp", "hero/pina-invertida.webp", 1400, 78],
   // Portadas de recetario (mock)
-  ["tartas/branding/IMG_0433.webp", "recetarios/clasicos-tres-leches.webp", 1000, 78],
-  ["tartas/branding/IMG_0447.webp", "recetarios/roscas-horneados.webp", 1000, 78],
-  ["tartas/branding/IMG_2568.webp", "recetarios/pie-limon-tartas.webp", 1000, 78],
   // Galería "Mis postres"
   ["tartas/branding/IMG_2374.webp", "galeria/torta-cumple.webp", 900, 76],
   ["tartas/branding/IMG_2390.webp", "galeria/tarta-fresa.webp", 900, 76],

@@ -1,0 +1,239 @@
+{
+ "pan-de-jamon": {
+  "cover": {
+   "src": "/recetarios/pan-de-jamon/cover.webp",
+   "width": 640,
+   "height": 906,
+   "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADQAQCdASoIAAwAA4BaJbACdAEf+8KwkAD+5D+AjHiJqKnbMaflHFG0kltYP91S+Nq/amwpCf9belDqsCyIgpRCAAA="
+  },
+  "hero": {
+   "src": "/recetarios/pan-de-jamon/hero.webp",
+   "width": 964,
+   "height": 538,
+   "blurDataURL": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoMAAcAA4BaJbACdAELVaFIEQAA+GDOa33kUQPCYmcMV62W4owT2Q33mZ7yTijnrb+OFZI03Dy0Dxv0/ZHbbAgA"
+  },
+  "pages": [
+   {
+    "src": "/recetarios/pan-de-jamon/p01.webp",
+    "width": 720,
+    "height": 1019,
+    "locked": false
+   },
+   {
+    "src": "/recetarios/pan-de-jamon/p02.webp",
+    "width": 720,
+    "height": 1019,
+    "locked": false
+   },
+   {
+    "src": "/recetarios/pan-de-jamon/p03.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/pan-de-jamon/p04.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/pan-de-jamon/p05.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/pan-de-jamon/p06.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/pan-de-jamon/p07.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/pan-de-jamon/p08.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/pan-de-jamon/p09.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/pan-de-jamon/p10.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/pan-de-jamon/p11.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/pan-de-jamon/p12.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/pan-de-jamon/p13.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   }
+  ],
+  "pdfMB": 15.4
+ },
+ "quesillos": {
+  "cover": {
+   "src": "/recetarios/quesillos/cover.webp",
+   "width": 640,
+   "height": 906,
+   "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAQCdASoIAAwAA4BaJbACdAEf/oGL+0AA/uQ/gIx4iaip0aCGRvgxgac7/dUvjav2pAUN/Q5mM5aA3Vh8NoQA"
+  },
+  "hero": {
+   "src": "/recetarios/quesillos/hero.webp",
+   "width": 286,
+   "height": 512,
+   "blurDataURL": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoHAAwAA4BaJbACdFQAA0xDCcAAAM3sd7sASNaamUmftV6X2gwsArhPXR2baKRllyFbu9+Mh2MBwQng6QAUIkn71NZmE10RlfwAAA=="
+  },
+  "pages": [
+   {
+    "src": "/recetarios/quesillos/p01.webp",
+    "width": 720,
+    "height": 1019,
+    "locked": false
+   },
+   {
+    "src": "/recetarios/quesillos/p02.webp",
+    "width": 720,
+    "height": 1019,
+    "locked": false
+   },
+   {
+    "src": "/recetarios/quesillos/p03.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/quesillos/p04.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   }
+  ],
+  "pdfMB": 1.5
+ },
+ "cheesecakes": {
+  "cover": {
+   "src": "/recetarios/cheesecakes/cover.webp",
+   "width": 640,
+   "height": 906,
+   "blurDataURL": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAADwAQCdASoIAAwAA4BaJbACdAEf/+k58oAA/uQ/gIx4lSIt8YlXhsW7NHhk9/dUvjav2pAUN/Q5mM5aA3Vh8NoQAAA="
+  },
+  "hero": {
+   "src": "/recetarios/cheesecakes/hero.webp",
+   "width": 800,
+   "height": 1200,
+   "blurDataURL": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAQAgCdASoIAAwAA4BaJbACdAEPEPXD1E9AAP7x68zaP98bWbzGbwAMMC15u2KbF8RnujAYGzMrdnfNT+AAAA=="
+  },
+  "pages": [
+   {
+    "src": "/recetarios/cheesecakes/p01.webp",
+    "width": 720,
+    "height": 1019,
+    "locked": false
+   },
+   {
+    "src": "/recetarios/cheesecakes/p02.webp",
+    "width": 720,
+    "height": 1019,
+    "locked": false
+   },
+   {
+    "src": "/recetarios/cheesecakes/p03.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/cheesecakes/p04.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/cheesecakes/p05.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/cheesecakes/p06.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/cheesecakes/p07.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/cheesecakes/p08.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/cheesecakes/p09.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/cheesecakes/p10.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/cheesecakes/p11.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/cheesecakes/p12.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/cheesecakes/p13.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   },
+   {
+    "src": "/recetarios/cheesecakes/p14.webp",
+    "width": 96,
+    "height": 136,
+    "locked": true
+   }
+  ],
+  "pdfMB": 32.2
+ }
+}

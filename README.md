@@ -14,8 +14,12 @@ Este repositorio contiene el **front** de la aplicación.
 - Animaciones suaves (entradas, fundido cruzado, transiciones de página) que respetan `prefers-reduced-motion`.
 - Página 404 de marca.
 
-**Aún no existen** `/recetarios`, `/login`, `/mis-recetarios`, `/privacidad` ni `/aviso-legal`.
-Los enlaces a esas rutas muestran el 404 de marca.
+- **Catálogo** (`/recetarios`) y **pantalla del recetario** (`/recetarios/[slug]`): vista previa si no lo tienes
+  (qué hay dentro, páginas de muestra, el resto desenfocado, reseñas) y descarga si lo tienes. Botón de compra siempre a mano.
+- **Acceso** con modales (entrar, crear cuenta, recuperar contraseña) y sesión de PRUEBA (ver `src/lib/fake-auth.ts`),
+  **Mis recetarios** y **Mi perfil**, con barra de navegación inferior en móvil.
+
+**Aún no existen** `/privacidad` ni `/aviso-legal`; sus enlaces muestran el 404 de marca.
 
 ## Datos de ejemplo (importante)
 
@@ -49,6 +53,7 @@ npm run dev      # http://localhost:3000
 | `npm start` | Sirve el build de producción |
 | `npm run lint` | ESLint |
 | `npm run images` | Regenera las imágenes WEBP (ver abajo) |
+| `npm run recetarios` | Genera portadas, ilustraciones y miniaturas de cada recetario desde sus PDF (ver abajo) |
 
 ## Estructura
 
@@ -97,3 +102,18 @@ Estos documentos están en la carpeta `docs/` del proyecto completo (fuera de es
 - `docs/payments-venezuela.md` — diseño de pagos de doble vía (Stripe/PayPal y Pago Móvil/Zelle/USDT).
 
 > Si usas un agente de IA, lee antes `AGENTS.md`: Next.js 16 tiene cambios respecto a lo habitual.
+
+## Recetarios: de los PDF a la web
+
+Los PDF de los recetarios **no se publican nunca** (ni en `public/`, ni en este repo): viven fuera, en `../recetarios/`.
+Para la vista previa se generan imágenes con `npm run recetarios` (necesita `pymupdf` y `pillow` en Python; no son
+dependencias de la web):
+
+```bash
+python3 -m venv /tmp/pdfenv && /tmp/pdfenv/bin/pip install pymupdf pillow
+/tmp/pdfenv/bin/python scripts/recetarios-assets.py
+```
+
+Salen `public/recetarios/<slug>/` (portada, ilustración, páginas de muestra nítidas y el resto ya desenfocadas) y
+`src/lib/recetarios.generated.json`. Las páginas bloqueadas se desenfocan **al generarlas**, nunca con CSS. En producción
+esto lo hará el servidor al publicar un recetario desde el admin.

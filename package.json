@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "images": "node scripts/optimize-images.mjs"
+    "images": "node scripts/optimize-images.mjs",
+    "recetarios": "python3 scripts/recetarios-assets.py"
   },
   "dependencies": {
     "next": "16.5.3",

@@ -59,6 +59,8 @@
   --gutter: clamp(1.25rem, 4vw, 1.75rem);
   --header-h: 4rem;
   --section-y: clamp(4.5rem, 3.4rem + 2.4vw, 5.5rem);
+  /* Arriba, además, hueco para el goteo de la sección anterior (que baja ~100 unidades × escala) y respiro hasta el título */
+  --section-top: calc(var(--section-y) + 55px * var(--gfx-k, 1));
   --gfx-k: 0.8; /* escala del goteo (uniforme: nunca deforma) */
   --blend: clamp(4rem, 2.5rem + 5vw, 7rem); /* altura de la fusión entre fondos */
   --dur-fast: 180ms;
@@ -432,6 +434,12 @@
   container-type: inline-size;
   pointer-events: none;
   z-index: 0;
+  animation: scatter-in 0.9s ease-out both;
+}
+@keyframes scatter-in {
+  from {
+    opacity: 0;
+  }
 }
 .scatter[data-tone="rosa"] {
   color: color-mix(in srgb, var(--color-rosa) 40%, transparent);
@@ -513,29 +521,116 @@
     transform: none;
   }
 }
-@keyframes enter-logo {
+/* Entrada de izquierda a derecha: solo fundido + deslizamiento (sin recortes). */
+@keyframes enter-ltr {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.95);
-    filter: blur(6px);
+    translate: -56px 0;
   }
   to {
     opacity: 1;
-    transform: none;
-    filter: blur(0);
+    translate: 0 0;
   }
 }
 .enter {
   animation: enter 0.8s var(--ease-brand) both;
   animation-delay: var(--d, 0ms);
 }
-.enter-logo {
-  animation: enter-logo 1s var(--ease-soft) both;
+.enter-ltr {
+  animation: enter-ltr 1.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--d, 0ms);
 }
 .enter-photo {
   animation: enter-photo 0.9s var(--ease-soft) both;
   animation-delay: var(--d, 0ms);
+}
+
+/* Escaparate del hero: portadas en abanico (ver HeroShowcase.tsx). Tamaños relativos al escenario: escala sin deformarse. */
+.hero-stage {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 6 / 5;
+}
+@media (min-width: 64rem) {
+  .hero-stage {
+    aspect-ratio: 1 / 1.02;
+  }
+}
+.hero-halo {
+  position: absolute;
+  inset: 4% 6% 2%;
+  border-radius: 50%;
+  background: var(--color-rosa-200);
+  box-shadow: 0 0 0 clamp(8px, 2.2cqw, 18px) color-mix(in srgb, var(--color-rosa) 22%, transparent);
+}
+.hero-book {
+  position: absolute;
+  left: calc(var(--x) * 1cqw);
+  top: calc(var(--y) * 1cqw);
+  width: calc(var(--w) * 1cqw);
+  aspect-ratio: 596 / 842;
+  z-index: var(--z);
+  transform: rotate(var(--r));
+  transition: transform 0.45s var(--ease-brand);
+  animation: book-deal 1s var(--ease-brand) both;
+  animation-delay: var(--d, 0ms);
+}
+/* Reparto de cartas: llegan una tras otra desde un mazo. Usa las propiedades individuales (translate/rotate/scale)
+   para no pisar la inclinación final (transform). */
+@keyframes book-deal {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    translate: var(--fx) var(--fy);
+    rotate: var(--fr);
+    scale: var(--fs);
+  }
+  /* En vuelo: ligeramente translúcida y desenfocada; se enfoca y se solidifica al asentarse */
+  45% {
+    opacity: var(--fo);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+.hero-bob {
+  position: absolute;
+  inset: 0;
+}
+.hero-cover {
+  border-radius: 0.5rem;
+  object-fit: cover;
+  box-shadow: 0 22px 36px -16px rgb(38 42 58 / 0.55), 0 0 0 1px rgb(38 42 58 / 0.08);
+}
+.hero-badge {
+  position: absolute;
+  bottom: -9%;
+  width: 58%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 4px solid var(--color-crema-50);
+  background: var(--color-rosa-200);
+  box-shadow: 0 10px 22px -10px rgb(38 42 58 / 0.5);
+}
+.hero-badge-left {
+  left: -9%;
+}
+.hero-badge-right {
+  right: -6%;
+}
+@media (hover: hover) {
+  .hero-book:hover {
+    transform: rotate(var(--r)) translateY(-10px) scale(1.03);
+    z-index: 5;
+  }
+}
+.hero-book:focus-visible {
+  outline: 3px solid var(--color-cobalt);
+  outline-offset: 6px;
+  border-radius: 0.5rem;
 }
 
 /* Revelado al hacer scroll. Oculto SOLO si hay JS (clase .js en <html>),
@@ -576,6 +671,36 @@
     50% {
       transform: scaleY(1.16);
     }
+  }
+  /* La mancha del logo "respira": cambia muy despacio de forma e inclinación */
+  @keyframes blob-morph {
+    0%,
+    100% {
+      border-radius: 46% 54% 52% 48% / 58% 46% 54% 42%;
+      rotate: -2deg;
+      scale: 1;
+    }
+    50% {
+      border-radius: 54% 46% 44% 56% / 46% 58% 42% 54%;
+      rotate: -0.5deg;
+      scale: 1.025;
+    }
+  }
+  [data-inview] .logo-blob {
+    animation: blob-morph 9s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-7px);
+    }
+  }
+  [data-inview] .hero-bob {
+    animation: bob 6s ease-in-out infinite;
+    animation-delay: var(--bob, 0s);
   }
   [data-inview] .shape {
     animation: floaty var(--dur, 9s) ease-in-out infinite;
@@ -862,8 +987,9 @@ body[data-env="dev"] [data-placeholder] {
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   .enter,
-  .enter-logo,
-  .enter-photo {
+  .enter-ltr,
+  .enter-photo,
+  .hero-book {
     animation: none;
   }
   [data-reveal] {
@@ -880,7 +1006,8 @@ body[data-env="dev"] [data-placeholder] {
     transition-duration: 0.2s, 0s;
   }
   .tabbar-pill,
-  .tabbar-icon {
+  .tabbar-icon,
+  .hero-book {
     transition-duration: 0.01ms;
   }
   .mobile-menu,
@@ -911,16 +1038,24 @@ body[data-env="dev"] [data-placeholder] {
   100% { transform: translateY(14px); opacity: 0; }
 }
 
-/* Bienvenida tras iniciar sesión: aviso + confeti de marca (arranca cuando el modal ya se ha cerrado) */
-.welcome-pill {
-  opacity: 0;
-  animation: welcome-pill 4.4s var(--ease-soft) 0.35s forwards;
+/* Avisos (ver Notice.tsx): entran desde arriba con un pequeño retardo (el modal acaba de cerrarse) y salen con fundido */
+.notice {
+  animation: notice-in 0.45s var(--ease-soft) 0.3s both;
 }
-@keyframes welcome-pill {
-  0% { opacity: 0; transform: translateY(-14px) scale(0.96); }
-  9% { opacity: 1; transform: none; }
-  86% { opacity: 1; transform: none; }
-  100% { opacity: 0; transform: translateY(-6px); }
+.notice[data-leaving] {
+  animation: notice-out 0.25s ease forwards;
+}
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.96);
+  }
+}
+@keyframes notice-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
 }
 .confetti {
   display: none;

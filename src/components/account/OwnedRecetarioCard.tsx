@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { DownloadButton } from "@/components/recetario/DownloadButton";
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import type { OwnedStatus, Recetario } from "@/lib/content";
@@ -20,7 +21,7 @@ export function OwnedRecetarioCard({ r, date, status }: { r: Recetario; date: st
   return (
     <article className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
       <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-2xl bg-rosa-200 sm:aspect-square sm:w-28">
-        <Image src={r.image} alt="" fill sizes="(min-width: 640px) 7rem, 90vw" className="object-cover" style={{ objectPosition: r.position }} />
+        <Image src={r.cover} alt="" fill sizes="(min-width: 640px) 7rem, 90vw" className="object-cover object-top" />
       </div>
 
       <div className="min-w-0 flex-1">
@@ -37,11 +38,12 @@ export function OwnedRecetarioCard({ r, date, status }: { r: Recetario; date: st
         ) : null}
       </div>
 
-      {ready ? (
-        <ButtonLink href={`/recetarios/${r.slug}`} variant="primary" className="w-full sm:w-auto">
-          Abrir recetario
+      <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto">
+        {ready ? <DownloadButton r={r} size="md" /> : null}
+        <ButtonLink href={`/recetarios/${r.slug}`} variant="ghost">
+          Ver contenido
         </ButtonLink>
-      ) : null}
+      </div>
     </article>
   );
 }

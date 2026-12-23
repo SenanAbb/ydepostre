@@ -105,6 +105,14 @@ export function CheckIcon(p: P) {
     </svg>
   );
 }
+export function LockIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <rect x="5" y="11" width="14" height="9" rx="2.5" />
+      <path d="M8.5 11V8a3.5 3.5 0 017 0v3" />
+    </svg>
+  );
+}
 export function InstagramIcon(p: P) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>

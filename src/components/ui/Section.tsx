@@ -44,7 +44,7 @@ export function Section({
       data-surface={surface}
       data-from={from}
       style={from ? ({ "--from": surfaceVar[from] } as CSSProperties) : undefined}
-      className={cn("relative py-(--section-y)", className)}
+      className={cn("relative pb-(--section-y) pt-(--section-top)", className)}
     >
       {scatter ? <Scatter {...scatter} /> : null}
       {floaties ? (

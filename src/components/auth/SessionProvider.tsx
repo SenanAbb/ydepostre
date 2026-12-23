@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
 
+import { ScriptName, useNotice } from "@/components/ui/Notice";
 import type { SessionUser } from "@/lib/fake-auth";
 
 /**
@@ -35,8 +36,6 @@ type SessionApi = {
   user: SessionUser | null;
   /** false hasta hidratar: evita parpadeos de "sin sesión" en quien ya tiene sesión. */
   ready: boolean;
-  /** Contador de inicios de sesión hechos en esta visita (dispara la animación de bienvenida). */
-  welcome: number;
   signIn: (user: SessionUser) => void;
   signOut: () => void;
 };
@@ -60,19 +59,40 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, [raw]);
 
   const ready = useSyncExternalStore(noopSubscribe, () => true, () => false);
-  const [welcome, setWelcome] = useState(0);
   const router = useRouter();
+  const { notify } = useNotice();
 
-  const signIn = useCallback((u: SessionUser) => {
-    write(JSON.stringify(u));
-    setWelcome((n) => n + 1);
-  }, []);
+  /** Inicia sesión y celebra con un aviso (sin acción del usuario: aparece ya en la pantalla en la que está). */
+  const signIn = useCallback(
+    (u: SessionUser) => {
+      write(JSON.stringify(u));
+      notify({
+        confetti: true,
+        message: (
+          <>
+            ¡Qué alegría verte, <ScriptName>{u.name}</ScriptName>!
+          </>
+        ),
+      });
+    },
+    [notify],
+  );
   /** Cierra la sesión y lleva a la home (las páginas de cuenta dejan de tener sentido sin sesión). */
   const signOut = useCallback(() => {
+    const name = user?.name;
     write(null);
     router.push("/");
-  }, [router]);
-  const api = useMemo(() => ({ user, ready, welcome, signIn, signOut }), [user, ready, welcome, signIn, signOut]);
+    notify({
+      message: name ? (
+        <>
+          ¡Hasta pronto, <ScriptName>{name}</ScriptName>!
+        </>
+      ) : (
+        "¡Hasta pronto!"
+      ),
+    });
+  }, [router, notify, user]);
+  const api = useMemo(() => ({ user, ready, signIn, signOut }), [user, ready, signIn, signOut]);
 
   return <SessionContext value={api}>{children}</SessionContext>;
 }

@@ -1,5 +1,8 @@
+"use client";
+
 import type { CSSProperties } from "react";
 
+import { useVisitSeed } from "@/hooks/useVisitSeed";
 import { seeded, SHAPES, shapeUrl } from "@/lib/graphics";
 
 type Props = {
@@ -12,7 +15,7 @@ type Props = {
    * Si hay una pieza, no puede haber otra más cerca que esto. Mayor = más aireado (típico 10–22).
    */
   spacing?: number;
-  /** Cambia la distribución (cada sección usa una semilla distinta). */
+  /** Distingue la distribución de cada sección (se combina con la semilla aleatoria de la visita). */
   seed?: number;
   /** Proporción ancho/alto aproximada de la sección en escritorio (para medir la distancia en vertical). */
   aspect?: number;
@@ -32,7 +35,7 @@ type Piece = { x: number; y: number; shape: number; rot: number; depth: (typeof 
 
 /**
  * Decoración dispersa de utensilios de marca, por capas y sin solaparse: se colocan por muestreo con rechazo
- * (determinista) y cada pieza nueva debe quedar a más de `spacing` de todas las anteriores. El tamaño de cada
+ * (la semilla cambia en cada visita) y cada pieza nueva debe quedar a más de `spacing` de todas las anteriores. El tamaño de cada
  * pieza es ≤ 62 % de `spacing`, así que dos piezas nunca se tocan. Tamaños en `cqw` (relativos al ancho de la
  * sección): la composición escala con la pantalla sin deformarse. Las piezas quedan siempre enteras dentro de la
  * sección en vertical (los bordes entre secciones no las cortan); por los lados sí pueden asomar y recortarse.
@@ -64,7 +67,11 @@ function place({ count, spacing, seed, aspect, keepClear }: Required<Pick<Props,
 }
 
 export function Scatter({ tone, count = 18, spacing = 14, seed = 1, aspect = 1.6, keepClear, className }: Props) {
-  const pieces = place({ count, spacing, seed, aspect, keepClear });
+  const visit = useVisitSeed();
+  // Sin semilla de visita (servidor/hidratación) no se pinta nada: es decoración y aparece con un fundido.
+  if (visit === null) return null;
+  // `seed` de cada sección se mezcla con la de la visita: cada sección distinta, cada visita distinta.
+  const pieces = place({ count, spacing, seed: (visit * 31 + seed * 7919) % 4294967296, aspect, keepClear });
   return (
     <div className={`scatter ${className ?? ""}`} data-tone={tone} aria-hidden="true">
       {pieces.map((p, i) => {

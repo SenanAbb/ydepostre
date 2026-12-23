@@ -1,5 +1,3 @@
-import Image from "next/image";
-
 import { Reveal } from "@/components/motion/Reveal";
 import { ButtonLink } from "@/components/ui/Button";
 import { Price } from "@/components/ui/Price";
@@ -7,6 +5,7 @@ import { Section } from "@/components/ui/Section";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { Shape } from "@/components/ui/Shape";
 import { Stars } from "@/components/ui/Stars";
+import { RecetarioCover } from "@/components/ui/RecetarioCover";
 import { PAYMENT_METHODS, RECETARIOS, type Recetario } from "@/lib/content";
 import { fmtRating } from "@/lib/format";
 
@@ -14,16 +13,8 @@ import { fmtRating } from "@/lib/format";
 export function RecetarioCard({ r, index = 0 }: { r: Recetario; index?: number }) {
   return (
     <Reveal as="article" index={index} className="card card-lift relative flex h-full flex-col overflow-hidden">
-      <div className="relative aspect-[4/3] overflow-hidden bg-rosa-200">
-        <Image
-          src={r.image}
-          alt={r.alt}
-          fill
-          placeholder="blur"
-          sizes="(min-width: 1024px) 30vw, (min-width: 640px) 46vw, 84vw"
-          className="object-cover"
-          style={{ objectPosition: r.position }}
-        />
+      <div className="relative">
+        <RecetarioCover r={r} sizes="(min-width: 640px) 12rem, 10rem" className="aspect-[4/3]" />
         {r.premium ? (
           <span className="absolute left-3 top-3 rounded-full bg-gold px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-cobalt-900 shadow-sm">
             Premium
@@ -36,7 +27,7 @@ export function RecetarioCard({ r, index = 0 }: { r: Recetario; index?: number }
         <p className="mt-1.5 flex items-center gap-2 text-sm text-ink-soft">
           <Stars value={r.rating} />
           <span>
-            {fmtRating(r.rating)} · {r.recipes} recetas
+            {fmtRating(r.rating)} · {r.summary}
           </span>
         </p>
         <p className="mt-3 flex-1 text-[0.95rem] text-ink-soft">{r.blurb}</p>
@@ -64,7 +55,7 @@ export function Recetarios() {
       surface="rosa"
       from="crema"
       labelledBy="recetarios-title"
-      scatter={{ tone: "magenta", count: 4, spacing: 28, seed: 11, aspect: 1.2 }}
+      scatter={{ tone: "magenta", count: 4, spacing: 28, seed: 11, keepClear: { x: 20, y: 0, w: 60, h: 20 }, aspect: 1.2 }}
       floaties={
         <>
           <Shape kind="rosca" style={{ top: "9%", right: "4%", width: "92px", color: "var(--color-cobalt)" }} dur={11} />
@@ -103,7 +94,7 @@ export function Recetarios() {
             </li>
           ))}
         </ul>
-        <ButtonLink href="/recetarios" variant="ghost" size="lg" className="mt-3">
+        <ButtonLink href="/recetarios" variant="primary" size="lg" className="mt-3">
           Ver todos los recetarios
         </ButtonLink>
       </Reveal>
