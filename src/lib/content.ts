@@ -235,13 +235,13 @@ export const RESENAS: Resena[] = [
   },
 ];
 
-/** Carrusel "Sobre mí": cuenta la historia (de niña → titulada → hoy). */
+/** Carrusel "Sobre mí": mezcla etapas (la bolsa de marca abre; la de niña va en quinto lugar). */
 export const CHEF_SLIDES = [
-  { src: ninaGalletas, alt: "La pastelera de niña, sonriendo con una bandeja de galletas recién horneadas", position: "50% 30%" },
+  { src: bolsaMarca, alt: "La pastelera sosteniendo una bolsa de ¿Y de Postre?", position: "50% 30%" },
   { src: chefTitulo, alt: "La pastelera con uniforme de chef, medalla y sus diplomas", position: "50% 30%" },
   { src: batidora, alt: "La pastelera en su cocina, junto a la batidora", position: "50% 35%" },
   { src: decorando, alt: "La pastelera decorando una tarta", position: "50% 40%" },
-  { src: bolsaMarca, alt: "La pastelera sosteniendo una bolsa de ¿Y de Postre?", position: "50% 30%" },
+  { src: ninaGalletas, alt: "La pastelera de niña, sonriendo con una bandeja de galletas recién horneadas", position: "50% 30%" },
   { src: cajas, alt: "La pastelera con las cajas de sus postres", position: "50% 30%" },
 ] as const;
 
