@@ -5,11 +5,11 @@ import { hashPassword } from "@/lib/auth/password";
 import { clientIp, isSameOrigin, json } from "@/lib/auth/request";
 import { getActiveSession } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { isPasswordTooLong, isPasswordValid } from "@/lib/validation";
+import { isPasswordAcceptable } from "@/lib/validation";
 
 const Body = z.object({
   current: z.string().min(1).max(256),
-  next: z.string().refine((p) => isPasswordValid(p) && !isPasswordTooLong(p)),
+  next: z.string().refine(isPasswordAcceptable),
 });
 
 /** Cambia la contraseña de la sesión actual (pide la actual) y cierra todas las demás sesiones de la cuenta. */

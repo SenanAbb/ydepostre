@@ -7,12 +7,13 @@ import { clientIp, isSameOrigin, json, userAgent } from "@/lib/auth/request";
 import { completeLogin, toSessionUser } from "@/lib/auth/session";
 import { sendVerificationEmail } from "@/lib/auth/verification";
 import { db } from "@/lib/db";
+import { HOUR_MS, since } from "@/lib/throttle";
 import { LEGAL_VERSION, MARKETING_TEXT, TERMS_TEXT } from "@/lib/legal";
-import { EMAIL_RE, isPasswordTooLong, isPasswordValid } from "@/lib/validation";
+import { EMAIL_RE, isPasswordAcceptable } from "@/lib/validation";
 
 const Body = PersonSchema.extend({
   email: z.string().trim().toLowerCase().max(254).regex(EMAIL_RE),
-  password: z.string().refine((p) => isPasswordValid(p) && !isPasswordTooLong(p)),
+  password: z.string().refine(isPasswordAcceptable),
   terms: z.literal(true),
   newsletter: z.boolean().default(false),
 });
@@ -33,8 +34,7 @@ export async function POST(request: Request) {
   const ip = clientIp(request);
 
   if (ip) {
-    const since = new Date(Date.now() - 3_600_000);
-    const recent = await db.consent.count({ where: { ip, source: "registro", type: "terms", createdAt: { gte: since } } });
+    const recent = await db.consent.count({ where: { ip, source: "registro", type: "terms", createdAt: { gte: since(HOUR_MS) } } });
     if (recent >= MAX_REGISTRATIONS_PER_IP_PER_HOUR) {
       return json({ error: "too_many_attempts", message: "Demasiados registros desde tu conexión. Inténtalo más tarde." }, { status: 429 });
     }

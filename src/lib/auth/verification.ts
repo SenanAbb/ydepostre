@@ -2,6 +2,7 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import { sendMail } from "@/lib/mail/send";
+import { HOUR_MS, since } from "@/lib/throttle";
 import { verifyEmailMail } from "@/lib/mail/templates";
 
 import { consumeAuthToken, issueAuthToken } from "./tokens";
@@ -16,26 +17,26 @@ export type SendVerification = "sent" | "cooldown" | "ip_limit";
 
 /** Emite un token nuevo y envía el correo de verificación. Si el envío falla, borra el token y lanza. */
 export async function sendVerificationEmail(user: { id: string; name: string; email: string }, ip: string | null): Promise<SendVerification> {
-  const since = new Date(Date.now() - RESEND_COOLDOWN_SECONDS * 1000);
+  const cooldownStart = since(RESEND_COOLDOWN_SECONDS * 1000);
   const [recent, perIp] = await Promise.all([
-    db.authToken.count({ where: { userId: user.id, purpose: "verify_email", createdAt: { gte: since } } }),
-    ip ? db.authToken.count({ where: { ip, purpose: "verify_email", createdAt: { gte: new Date(Date.now() - 3_600_000) } } }) : Promise.resolve(0),
+    db.authToken.count({ where: { userId: user.id, purpose: "verify_email", createdAt: { gte: cooldownStart } } }),
+    ip ? db.authToken.count({ where: { ip, purpose: "verify_email", createdAt: { gte: since(HOUR_MS) } } }) : Promise.resolve(0),
   ]);
   if (recent > 0) return "cooldown";
   if (perIp >= MAX_PER_IP_PER_HOUR) return "ip_limit";
 
-  const token = await issueAuthToken({
+  const { token, id } = await issueAuthToken({
     userId: user.id,
     purpose: "verify_email",
     email: user.email,
-    ttlMs: VERIFY_TTL_HOURS * 3_600_000,
+    ttlMs: VERIFY_TTL_HOURS * HOUR_MS,
     ip,
   });
   try {
     await sendMail(verifyEmailMail(user.email, user.name, token, VERIFY_TTL_HOURS));
   } catch (e) {
     // Si el correo no salió, el token no sirve de nada y no debe activar la espera entre reenvíos.
-    await db.authToken.deleteMany({ where: { userId: user.id, purpose: "verify_email", usedAt: null } });
+    await db.authToken.deleteMany({ where: { id } });
     throw e;
   }
   return "sent";

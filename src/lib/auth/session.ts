@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 
 import { db } from "@/lib/db";
 
+import { TOKEN_MAX_LENGTH } from "./tokens";
 import type { SessionUser } from "./types";
 
 const isProd = process.env.NODE_ENV === "production";
@@ -34,12 +35,11 @@ export const toSessionUser = (u: Omit<SessionUser, "emailVerified"> & { emailVer
   emailVerified: u.emailVerifiedAt !== null,
 });
 
-const MAX_TOKEN_LENGTH = 128;
 
 /** Token de la cookie de la petición actual (descarta valores absurdamente largos antes de tocar la BD). */
 async function readSessionToken(): Promise<string | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  return token && token.length <= MAX_TOKEN_LENGTH ? token : null;
+  return token && token.length <= TOKEN_MAX_LENGTH ? token : null;
 }
 
 /**
@@ -74,18 +74,20 @@ export type ActiveSession = {
   user: SessionUser;
 };
 
-/** Sesión válida de la petición actual (cookie → hash → fila no revocada, no caducada y de usuaria no bloqueada) o null. */
+/** Fila de la sesión del token si sigue vigente (no revocada, no caducada y de usuaria no bloqueada ni suspendida). */
+async function findLiveSession(token: string) {
+  const row = await db.session.findUnique({ where: { tokenHash: hashToken(token) }, include: { user: true } });
+  const live = row && !row.revokedAt && row.expiresAt > new Date() && !row.user.disabledAt && !row.user.deactivatedAt;
+  return live ? row : null;
+}
+
+/** Sesión válida de la petición actual (cookie → hash → fila vigente) o null. */
 export async function getActiveSession(): Promise<ActiveSession | null> {
   const token = await readSessionToken();
-  if (!token) return null;
+  const row = token ? await findLiveSession(token) : null;
+  if (!row) return null;
 
-  const row = await db.session.findUnique({
-    where: { tokenHash: hashToken(token) },
-    include: { user: true },
-  });
   const now = new Date();
-  if (!row || row.revokedAt || row.expiresAt <= now || row.user.disabledAt || row.user.deactivatedAt) return null;
-
   if (now.getTime() - row.lastSeenAt.getTime() > TOUCH_EVERY_MS) {
     // No bloquea la respuesta: si falla, se reintenta en la próxima petición.
     void db.session.update({ where: { id: row.id }, data: { lastSeenAt: now } }).catch(() => {});
@@ -99,6 +101,13 @@ export async function getActiveSession(): Promise<ActiveSession | null> {
     userAgent: row.userAgent,
     user: toSessionUser(row.user),
   };
+}
+
+/** Usuaria de un token de sesión concreto (para el proxy, que lee la cookie de la petición y no de `cookies()`). */
+export async function getSessionUserByToken(token: string | undefined): Promise<SessionUser | null> {
+  if (!token || token.length > TOKEN_MAX_LENGTH) return null;
+  const row = await findLiveSession(token);
+  return row ? toSessionUser(row.user) : null;
 }
 
 /** Usuario de la sesión actual (o null). Es lo único que debe usar el resto del back para saber "quién es". */

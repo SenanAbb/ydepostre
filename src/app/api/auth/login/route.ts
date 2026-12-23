@@ -32,8 +32,12 @@ export async function POST(request: Request) {
   const user = await db.user.findUnique({ where: { email } });
   // Siempre se compara contraseña (con hash de relleno si no hay cuenta): mismo tiempo de respuesta.
   const passwordOk = await verifyPassword(password, user?.passwordHash);
-  if (!user || !passwordOk || user.disabledAt || user.anonymizedAt) return json(INVALID, { status: 401 });
-  // Solo se llega aquí con la contraseña correcta, así que avisar de la suspensión no revela nada a un tercero.
+  if (!user || !passwordOk || user.anonymizedAt) return json(INVALID, { status: 401 });
+  // Solo se llega aquí con la contraseña correcta, así que avisar del bloqueo o la suspensión no revela nada a un tercero
+  // (quien no conoce la contraseña sigue viendo el mensaje genérico).
+  if (user.disabledAt) {
+    return json({ error: "account_blocked", message: "Tu cuenta está bloqueada. Contacta con un administrador para que la revise." }, { status: 403 });
+  }
   if (user.deactivatedAt) {
     return json(
       {

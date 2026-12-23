@@ -21,7 +21,7 @@ type DebugData = {
 
 /** Cuentas de las seeds de /db (contraseña "test"): entrada rápida para probar cada rol. */
 const QUICK_LOGINS = [
-  { label: "Usuaria", email: "test@test.com" },
+  { label: "Usuario", email: "test@test.com" },
   { label: "Sin verificar", email: "sinverificar@test.com" },
   { label: "Admin", email: "admin@test.com" },
   { label: "Superadmin", email: "superadmin@test.com" },
@@ -74,7 +74,7 @@ export function DevDebug() {
         <section
           id={panelId}
           aria-label="Depuración (solo desarrollo)"
-          className="mb-2 max-h-[70svh] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl bg-ink/95 p-3.5 font-mono text-[0.72rem] leading-snug text-white shadow-2xl"
+          className="mb-2 max-h-[70svh] w-[min(22rem,calc(100vw-1.5rem))] overflow-y-auto rounded-2xl bg-cobalt-900/95 p-3.5 font-mono text-[0.72rem] leading-snug text-white shadow-2xl"
         >
           <p className="mb-1.5 font-bold text-gold">DEV · depuración</p>
           <div className={row}><span>Ruta</span><span>{pathname}</span></div>
@@ -137,7 +137,7 @@ export function DevDebug() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="ml-auto flex min-h-11 items-center gap-2 rounded-full bg-ink px-4 font-mono text-[0.78rem] font-bold text-white shadow-lg"
+        className="ml-auto flex min-h-11 items-center gap-2 rounded-full bg-cobalt-900 px-4 font-mono text-[0.78rem] font-bold text-white shadow-lg"
       >
         <span className="text-gold">DEV</span>
         <span>{user ? `${user.name} · ${role}` : "sin sesión"}</span>

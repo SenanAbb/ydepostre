@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -22,6 +23,14 @@ export function LoginForm({ titleId, onSwitch, onClose }: AuthViewProps) {
   const [sending, setSending] = useState(false);
   const [suspended, setSuspended] = useState<{ email: string; password: string } | null>(null);
   const { signIn, reactivate } = useSession();
+  const router = useRouter();
+
+  /** Entrar siempre lleva a la home, con la app refrescada (sin pantalla intermedia: la bienvenida se anima en la página). */
+  function finish() {
+    onClose();
+    router.push("/");
+    router.refresh();
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -43,7 +52,7 @@ export function LoginForm({ titleId, onSwitch, onClose }: AuthViewProps) {
       if (result.suspended) setSuspended({ email, password });
       return setFormError(result.message);
     }
-    onClose(); // sin pantalla intermedia: la bienvenida se anima en la página
+    finish();
   }
 
   async function onReactivate() {
@@ -52,7 +61,7 @@ export function LoginForm({ titleId, onSwitch, onClose }: AuthViewProps) {
     const result = await reactivate(suspended.email, suspended.password);
     setSending(false);
     if (!result.ok) return setFormError(result.message);
-    onClose();
+    finish();
   }
 
   return (
@@ -84,9 +93,9 @@ export function LoginForm({ titleId, onSwitch, onClose }: AuthViewProps) {
         <p data-placeholder className="mt-4 rounded-2xl bg-gold-300/30 px-4 py-2 text-center text-[0.85rem] leading-relaxed text-ink">
           Cuentas de prueba (contraseña <b>test</b>):
           <br />
-          <b>test@test.com</b> · usuaria con recetarios
+          <b>test@test.com</b> · usuario con recetarios
           <br />
-          <b>admin@test.com</b> · <b>superadmin@test.com</b>
+          <b>admin@test.com</b> · administración
         </p>
       ) : null}
       <p className="mt-2 text-center text-[0.95rem] text-ink-soft">

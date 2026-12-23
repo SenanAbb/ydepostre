@@ -1,3 +1,4 @@
+import { FormSkeleton } from "@/components/ui/Skeleton";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
@@ -17,7 +18,7 @@ async function Confirm({ searchParams }: { searchParams: SearchParams }) {
 export default function VerificarCorreoPage(props: { searchParams: SearchParams }) {
   return (
     <PageShell eyebrow="Mi cuenta" title={<>Confirmar <span className="script">correo</span></>}>
-      <Suspense fallback={<div aria-hidden="true" className="min-h-40" />}>
+      <Suspense fallback={<FormSkeleton fields={1} />}>
         <Confirm searchParams={props.searchParams} />
       </Suspense>
     </PageShell>

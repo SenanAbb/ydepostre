@@ -5,6 +5,8 @@ import { isIP } from "node:net";
 /**
  * IP del cliente. Se prefieren las cabeceras que fija la propia plataforma (Vercel) o el proxy de confianza;
  * si solo hay x-forwarded-for se toma el ÚLTIMO valor (el que añadió nuestro proxy; el primero lo controla el cliente).
+ * ATENCIÓN: `x-real-ip` y `x-forwarded-for` solo son fiables detrás de un proxy de confianza que los fije (Vercel, nginx).
+ * Expuesto directamente a internet, un cliente podría mandar una IP distinta en cada petición y burlar los límites por IP.
  * Se descartan formatos no válidos y las IPv6 con zona (`%`), que Postgres no acepta como inet.
  */
 export function clientIp(request: Request): string | null {

@@ -31,7 +31,9 @@ export async function POST(request: Request) {
   await requestDeletion(user.id, ip);
 
   // Los avisos no deben impedir que la solicitud quede registrada: si fallan, se anotan en el log.
-  const admins = await db.user.findMany({ where: { role: { in: ["admin", "superadmin"] }, disabledAt: null, deactivatedAt: null }, select: { email: true } });
+  const admins = await db.user
+    .findMany({ where: { role: { in: ["admin", "superadmin"] }, disabledAt: null, deactivatedAt: null }, select: { email: true } })
+    .catch((e) => (console.error("No se pudo leer la lista de admins para avisarles:", e), []));
   const label = `${user.name} ${user.lastName1} (${user.email})`;
   await Promise.allSettled([
     sendMail(deletionReceivedMail(user.email, user.name)),

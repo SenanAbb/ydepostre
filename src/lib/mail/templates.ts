@@ -20,6 +20,33 @@ export function verifyEmailMail(to: string, name: string, token: string, hours: 
   return { to, subject: "Confirma tu correo · ¿Y de Postre?", html, text };
 }
 
+/** Correo de recuperación de contraseña (el enlace lleva a /restablecer-contrasena, que pide la nueva contraseña). */
+export function resetPasswordMail(to: string, name: string, token: string, minutes: number): Mail {
+  const url = `${SITE.url}/restablecer-contrasena?token=${encodeURIComponent(token)}`;
+  const { html, text } = renderEmail({
+    preheader: "Crea una contraseña nueva para tu cuenta.",
+    title: "Crea tu contraseña nueva",
+    paragraphs: [`Hola, ${name}. Hemos recibido una petición para cambiar la contraseña de tu cuenta de ¿Y de Postre?.`],
+    cta: { label: "Crear contraseña nueva", url },
+    footnote: `El enlace funciona una sola vez y durante ${minutes} minutos. Si no lo has pedido tú, ignora este mensaje: tu contraseña no cambiará.`,
+  });
+  return { to, subject: "Recupera tu contraseña · ¿Y de Postre?", html, text };
+}
+
+/** Aviso de seguridad tras cambiar la contraseña con el enlace del correo. */
+export function passwordChangedMail(to: string, name: string): Mail {
+  const { html, text } = renderEmail({
+    preheader: "Tu contraseña se ha cambiado.",
+    title: "Tu contraseña ha cambiado",
+    paragraphs: [
+      `Hola, ${name}. Te confirmamos que la contraseña de tu cuenta de ¿Y de Postre? se acaba de cambiar y hemos cerrado todas tus sesiones abiertas.`,
+      "Si has sido tú, no tienes que hacer nada más.",
+    ],
+    footnote: "Si NO has sido tú, pide ya un enlace nuevo desde «¿Olvidaste tu contraseña?» y escríbenos respondiendo a este correo.",
+  });
+  return { to, subject: "Tu contraseña ha cambiado · ¿Y de Postre?", html, text };
+}
+
 /** A la usuaria: hemos recibido su solicitud de eliminación. */
 export function deletionReceivedMail(to: string, name: string): Mail {
   const { html, text } = renderEmail({

@@ -1,5 +1,7 @@
 "use client";
 
+import { AccountSectionSkeleton } from "@/components/account/AccountSectionSkeleton";
+import { SectionLayoutSkeleton } from "@/components/ui/SectionLayoutSkeleton";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/Button";
@@ -19,7 +21,9 @@ export function AccountGate({ children }: { children: ReactNode }) {
   const { openAuth } = useAuthModal();
 
   const blocker = !ready ? (
-    <div aria-hidden="true" className="min-h-64" />
+    <SectionLayoutSkeleton items={6} contentClassName="min-w-0 max-w-[40rem]">
+      <AccountSectionSkeleton />
+    </SectionLayoutSkeleton>
   ) : !user ? (
     <EmptyState icon={<UserIcon className="size-8" />} title="Entra para ver esta página" text="Inicia sesión o crea tu cuenta para acceder a tus recetarios y compras.">
       <Button variant="primary" size="lg" onClick={() => openAuth("login")}>

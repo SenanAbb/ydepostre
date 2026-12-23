@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { ScriptName, useNotice } from "@/components/ui/Notice";
+import { NETWORK_ERROR, sendJson } from "@/lib/api-client";
 import type { SessionUser } from "@/lib/auth/types";
 
 type LoginResult = { ok: true } | { ok: false; message: string; /** La cuenta está suspendida por su dueña: se puede reactivar. */ suspended?: boolean };
@@ -40,7 +41,6 @@ export function useSession(): SessionApi {
   return ctx;
 }
 
-const GENERIC_ERROR = "No hemos podido conectar. Inténtalo de nuevo en un momento.";
 
 /**
  * Sesión REAL: la cookie httpOnly la gestiona el servidor (/api/auth/*). Aquí solo se guarda en memoria
@@ -87,88 +87,49 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [notify],
   );
 
-  const signUp = useCallback<SessionApi["signUp"]>(
-    async (data) => {
-      try {
-        const res = await fetch("/api/auth/register", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...data, terms: true }),
-        });
-        const body = (await res.json()) as { user?: SessionUser; emailSent?: boolean; message?: string };
-        if (!res.ok || !body.user) return { ok: false, message: body.message ?? GENERIC_ERROR };
-        setUser(body.user);
-        return { ok: true, emailSent: Boolean(body.emailSent) };
-      } catch {
-        return { ok: false, message: GENERIC_ERROR };
-      }
-    },
-    [],
-  );
+  const signUp = useCallback<SessionApi["signUp"]>(async (data) => {
+    const res = await sendJson<{ user: SessionUser; emailSent: boolean }>("/api/auth/register", { ...data, terms: true });
+    if (!res.ok || !res.data.user) return { ok: false, message: res.data.message ?? NETWORK_ERROR };
+    setUser(res.data.user);
+    return { ok: true, emailSent: Boolean(res.data.emailSent) };
+  }, []);
 
   const updateProfile = useCallback<SessionApi["updateProfile"]>(async (data) => {
-    try {
-      const res = await fetch("/api/account/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      const body = (await res.json()) as { user?: SessionUser; message?: string };
-      if (!res.ok || !body.user) return { ok: false, message: body.message ?? GENERIC_ERROR };
-      setUser(body.user);
-      return { ok: true };
-    } catch {
-      return { ok: false, message: GENERIC_ERROR };
-    }
+    const res = await sendJson<{ user: SessionUser }>("/api/account/profile", data, "PATCH");
+    if (!res.ok || !res.data.user) return { ok: false, message: res.data.message ?? NETWORK_ERROR };
+    setUser(res.data.user);
+    return { ok: true };
   }, []);
 
   const resendVerification = useCallback<SessionApi["resendVerification"]>(async () => {
-    try {
-      const res = await fetch("/api/auth/resend-verification", { method: "POST" });
-      const body = (await res.json()) as { status?: string; message?: string };
-      if (body.status === "already_verified") {
-        await refresh();
-        return { ok: true, message: "Tu correo ya estaba confirmado." };
-      }
-      if (res.ok) return { ok: true, message: "Te hemos enviado un correo nuevo. Revisa también el spam." };
-      return { ok: false, message: body.message ?? GENERIC_ERROR };
-    } catch {
-      return { ok: false, message: GENERIC_ERROR };
+    const res = await sendJson<{ status: string }>("/api/auth/resend-verification");
+    if (res.data.status === "already_verified") {
+      await refresh();
+      return { ok: true, message: "Tu correo ya estaba confirmado." };
     }
+    if (res.ok) return { ok: true, message: "Te hemos enviado un correo nuevo. Revisa también el spam." };
+    return { ok: false, message: res.data.message ?? NETWORK_ERROR };
   }, [refresh]);
 
   const signIn = useCallback<SessionApi["signIn"]>(
     async (email, password) => {
-      try {
-        const res = await fetch("/api/auth/login", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password }),
-        });
-        const data = (await res.json()) as { user?: SessionUser; message?: string; error?: string };
-        if (!res.ok || !data.user) return { ok: false, message: data.message ?? GENERIC_ERROR, suspended: data.error === "account_suspended" };
-        setUser(data.user);
-        welcome(data.user);
-        return { ok: true };
-      } catch {
-        return { ok: false, message: GENERIC_ERROR };
-      }
+      const res = await sendJson<{ user: SessionUser }>("/api/auth/login", { email, password });
+      if (!res.ok || !res.data.user) return { ok: false, message: res.data.message ?? NETWORK_ERROR, suspended: res.data.error === "account_suspended" };
+      setUser(res.data.user);
+      welcome(res.data.user);
+      return { ok: true };
     },
     [welcome],
   );
 
   const reactivate = useCallback<SessionApi["reactivate"]>(
     async (email, password) => {
-      try {
-        const res = await fetch("/api/auth/reactivate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
-        const data = (await res.json()) as { user?: SessionUser; message?: string };
-        if (!res.ok || !data.user) return { ok: false, message: data.message ?? GENERIC_ERROR };
-        setUser(data.user);
-        notify({ confetti: true, message: <>¡Bienvenida de vuelta, <ScriptName>{data.user.name}</ScriptName>! Tu cuenta está activa otra vez.</> });
-        return { ok: true };
-      } catch {
-        return { ok: false, message: GENERIC_ERROR };
-      }
+      const res = await sendJson<{ user: SessionUser }>("/api/auth/reactivate", { email, password });
+      const reactivated = res.data.user;
+      if (!res.ok || !reactivated) return { ok: false, message: res.data.message ?? NETWORK_ERROR };
+      setUser(reactivated);
+      notify({ confetti: true, message: <>¡Bienvenida de vuelta, <ScriptName>{reactivated.name}</ScriptName>! Tu cuenta está activa otra vez.</> });
+      return { ok: true };
     },
     [notify],
   );
@@ -185,12 +146,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   /** Cierra la sesión en el servidor y lleva a la home (las páginas de cuenta dejan de tener sentido sin sesión). */
   const signOut = useCallback(async () => {
     const name = user?.name;
-    try {
-      const res = await fetch("/api/auth/logout", { method: "POST" });
-      if (!res.ok) throw new Error("logout");
-    } catch {
+    if (!(await sendJson("/api/auth/logout")).ok) {
       // El servidor no confirmó: se mantiene la sesión en pantalla para no mostrar algo que no es verdad.
-      notify({ message: GENERIC_ERROR });
+      notify({ message: NETWORK_ERROR });
       return;
     }
     setUser(null);

@@ -26,6 +26,9 @@ export const isPasswordValid = (v: string) => PASSWORD_RULES.every((r) => r.test
 export const PASSWORD_MAX_BYTES = 72;
 export const isPasswordTooLong = (v: string) => new TextEncoder().encode(v).length > PASSWORD_MAX_BYTES;
 
+/** Contraseña aceptable para guardar: cumple los requisitos y bcrypt no la truncaría. Misma regla en cliente y servidor. */
+export const isPasswordAcceptable = (v: string) => isPasswordValid(v) && !isPasswordTooLong(v);
+
 export const NAME_MAX = 80;
 
 /**

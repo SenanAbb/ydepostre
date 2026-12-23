@@ -4,28 +4,30 @@ import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/Field";
-import { useMockRequest } from "@/hooks/useMockRequest";
 import { EMAIL_RE, MSG } from "@/lib/validation";
+import { sendJson } from "@/lib/api-client";
 
 import { AuthHeading, AuthSuccess, SwitchLink } from "./AuthPanel";
 import type { AuthViewProps } from "./types";
 
 /**
- * Recuperar contraseña (solo front).
- * PENDIENTE DE BACK — flujo "auth-password-reset": enviar enlace de un solo uso y caducidad corta;
- * responder SIEMPRE igual exista o no el correo (evita enumerar usuarios); pantalla de nueva contraseña.
- * Ver docs/flujos-pendientes-back.md.
+ * Recuperar contraseña: pide el enlace al servidor. La respuesta es siempre la misma exista o no la cuenta
+ * (evita enumerar usuarias), así que la pantalla de éxito tampoco confirma nada.
  */
 export function ForgotForm({ titleId, onSwitch, onClose }: AuthViewProps) {
   const [error, setError] = useState<string>();
-  const { status, send } = useMockRequest();
+  const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
-    const invalid = !EMAIL_RE.test(email);
-    setError(invalid ? MSG.email : undefined);
-    if (!invalid) send();
+    if (!EMAIL_RE.test(email)) return setError(MSG.email);
+    setError(undefined);
+    setStatus("sending");
+    const res = await sendJson("/api/auth/forgot-password", { email });
+    if (res.ok) return setStatus("done");
+    setError(res.data.message ?? "No hemos podido enviarlo. Inténtalo de nuevo.");
+    setStatus("idle");
   }
 
   if (status === "done") {

@@ -28,7 +28,7 @@ export function TextField({ label, error, hint, trailing, className, ...input }:
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy}
           className={cn(
-            "w-full rounded-full border-2 bg-white px-5 py-3 text-ink placeholder:text-ink-soft/60",
+            "w-full rounded-full border-2 bg-field px-5 py-3 text-ink placeholder:text-ink-soft/60",
             error ? "border-magenta" : "border-ink/20",
             trailing ? "pr-24" : null,
             className,
