@@ -27,6 +27,31 @@ enum AuthTokenPurpose {
   @@map("auth_token_purpose")
 }
 
+enum RecetarioStatus {
+  draft
+  published
+  archived
+
+  @@map("recetario_status")
+}
+
+enum VersionState {
+  draft
+  published
+  superseded
+
+  @@map("version_state")
+}
+
+enum ProcessingStatus {
+  pending
+  processing
+  ready
+  failed
+
+  @@map("processing_status")
+}
+
 enum DeletionStatus {
   pending
   completed
@@ -72,6 +97,9 @@ model User {
   consents          Consent[]
   deletionRequests  AccountDeletionRequest[] @relation("requester")
   resolvedDeletions AccountDeletionRequest[] @relation("resolver")
+  actionsDone       AdminAction[]            @relation("actor")
+  actionsReceived   AdminAction[]            @relation("target")
+  recetarios        Recetario[]
 
   @@map("users")
 }
@@ -142,6 +170,33 @@ model LoginAttempt {
   @@map("login_attempts")
 }
 
+model PasswordResetRequest {
+  id        BigInt   @id @default(autoincrement())
+  email     String   @db.Citext
+  ip        String?  @db.Inet
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([email, createdAt(sort: Desc)])
+  @@index([ip, createdAt(sort: Desc)])
+  @@map("password_reset_requests")
+}
+
+model AdminAction {
+  id           BigInt   @id @default(autoincrement())
+  adminId      String   @map("admin_id") @db.Uuid
+  targetUserId String   @map("target_user_id") @db.Uuid
+  action       String
+  detail       Json     @default("{}")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  admin  User @relation("actor", fields: [adminId], references: [id])
+  target User @relation("target", fields: [targetUserId], references: [id])
+
+  @@index([targetUserId, createdAt(sort: Desc)])
+  @@index([adminId, createdAt(sort: Desc)])
+  @@map("admin_actions")
+}
+
 model AccountDeletionRequest {
   id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   userId      String         @map("user_id") @db.Uuid
@@ -156,4 +211,56 @@ model AccountDeletionRequest {
 
   @@index([status, requestedAt])
   @@map("account_deletion_requests")
+}
+
+model Recetario {
+  id           String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug         String              @unique
+  status       RecetarioStatus     @default(draft)
+  /// Orden manual en portada (1 = primero). null = no destacado: se rellena con los más recientes.
+  featuredRank Int?                @map("featured_rank")
+  createdBy    String              @map("created_by") @db.Uuid
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime            @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  creator  User                @relation(fields: [createdBy], references: [id])
+  versions RecetarioVersion[]
+
+  @@index([status, featuredRank])
+  @@map("recetarios")
+}
+
+/// Una versión publicada es inmutable (trigger en la BD): cambios = versión nueva.
+model RecetarioVersion {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  recetarioId     String           @map("recetario_id") @db.Uuid
+  version         Int
+  state           VersionState     @default(draft)
+  title           String           @default("")
+  blurb           String           @default("")
+  summary         String           @default("")
+  premium         Boolean          @default(false)
+  usd             Decimal?         @db.Decimal(8, 2)
+  oldUsd          Decimal?         @map("old_usd") @db.Decimal(8, 2)
+  highlights      Json             @default("[]")
+  inside          Json             @default("[]")
+  includes        Json             @default("[]")
+  reviewed        Json             @default("[]")
+  /// PDF en almacenamiento PRIVADO.
+  pdfKey          String?          @map("pdf_key")
+  pdfBytes        BigInt?          @map("pdf_bytes")
+  pageCount       Int?             @map("page_count")
+  samplePages     Int              @default(2) @map("sample_pages")
+  processing      ProcessingStatus @default(pending)
+  processingError String?          @map("processing_error")
+  /// {cover, hero, pages[]}: claves de las imágenes ya procesadas (almacenamiento público).
+  assets          Json?
+  publishedAt     DateTime?        @map("published_at") @db.Timestamptz(6)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  recetario Recetario @relation(fields: [recetarioId], references: [id], onDelete: Cascade)
+
+  @@unique([recetarioId, version])
+  @@map("recetario_versions")
 }

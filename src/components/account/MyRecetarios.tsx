@@ -4,16 +4,16 @@ import { useSession } from "@/components/auth/SessionProvider";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { FileIcon } from "@/components/ui/Icons";
-import { MY_RECETARIOS, RECETARIOS } from "@/lib/content";
+import { MY_RECETARIOS, type Recetario } from "@/lib/content";
 
 import { OwnedRecetarioCard } from "./OwnedRecetarioCard";
 
 /** Biblioteca del usuario. Sin back: los usuarios de prueba ven una biblioteca de ejemplo (PLACEHOLDER-PROD). */
-export function MyRecetarios() {
+export function MyRecetarios({ catalog }: { catalog: Recetario[] }) {
   const { user } = useSession();
   const owned = user
     ? (MY_RECETARIOS[user.email] ?? []).flatMap((m) => {
-        const r = RECETARIOS.find((x) => x.slug === m.slug);
+        const r = catalog.find((x) => x.slug === m.slug);
         return r ? [{ ...m, r }] : [];
       })
     : [];

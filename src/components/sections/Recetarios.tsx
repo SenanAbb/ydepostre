@@ -6,8 +6,9 @@ import { SectionHead } from "@/components/ui/SectionHead";
 import { Shape } from "@/components/ui/Shape";
 import { Stars } from "@/components/ui/Stars";
 import { RecetarioCover } from "@/components/ui/RecetarioCover";
-import { PAYMENT_METHODS, RECETARIOS, type Recetario } from "@/lib/content";
+import { PAYMENT_METHODS, type Recetario } from "@/lib/content";
 import { fmtRating } from "@/lib/format";
+import { getCatalog } from "@/lib/recetarios/catalog";
 
 /** Tarjeta de recetario (reutilizable en catálogo, preview y admin). Solo el botón es un enlace (el resto no es clicable ni cambia el cursor). */
 export function RecetarioCard({ r, index = 0 }: { r: Recetario; index?: number }) {
@@ -25,10 +26,8 @@ export function RecetarioCard({ r, index = 0 }: { r: Recetario; index?: number }
       <div className="flex flex-1 flex-col p-5 sm:p-6">
         <h3 className="text-h3">{r.title}</h3>
         <p className="mt-1.5 flex items-center gap-2 text-sm text-ink-soft">
-          <Stars value={r.rating} />
-          <span>
-            {fmtRating(r.rating)} · {r.summary}
-          </span>
+          {r.rating === null ? null : <Stars value={r.rating} />}
+          <span>{r.rating === null ? r.summary : `${fmtRating(r.rating)} · ${r.summary}`}</span>
         </p>
         <p className="mt-3 flex-1 text-[0.95rem] text-ink-soft">{r.blurb}</p>
 
@@ -48,7 +47,8 @@ export function RecetarioCard({ r, index = 0 }: { r: Recetario; index?: number }
   );
 }
 
-export function Recetarios() {
+export async function Recetarios() {
+  const recetarios = await getCatalog();
   return (
     <Section
       id="recetarios"
@@ -76,13 +76,17 @@ export function Recetarios() {
         lead="Entra en la vista previa y mira justo lo que te llevas antes de comprar."
       />
 
-      <div className="snap-row" role="list" aria-label="Recetarios disponibles" tabIndex={0}>
-        {RECETARIOS.map((r, i) => (
-          <div role="listitem" key={r.slug}>
-            <RecetarioCard r={r} index={i} />
-          </div>
-        ))}
-      </div>
+      {recetarios.length ? (
+        <div className="snap-row" role="list" aria-label="Recetarios disponibles" tabIndex={0}>
+          {recetarios.map((r, i) => (
+            <div role="listitem" key={r.slug}>
+              <RecetarioCard r={r} index={i} />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="mx-auto max-w-md rounded-2xl bg-crema-50/70 p-6 text-center text-cobalt">Estamos preparando los primeros recetarios. ¡Vuelve muy pronto!</p>
+      )}
 
       <Reveal className="mt-6 flex flex-col items-center gap-3 text-center">
         <p className="text-sm font-semibold text-cobalt">Paga como te sea más fácil</p>

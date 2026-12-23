@@ -26,8 +26,10 @@ const noopSubscribe = () => () => {};
  * PENDIENTE DE BACK: el checkout de doble vía (Stripe/PayPal y Pago Móvil/Zelle/USDT) aún no está diseñado;
  * "Comprar" abre un aviso provisional.
  */
-export function RecetarioAccess({ r }: { r: Recetario }) {
-  const access = useAccess(r.slug);
+export function RecetarioAccess({ r, preview = false }: { r: Recetario; preview?: boolean }) {
+  const real = useAccess(r.slug);
+  // En la vista previa de un borrador se ve la ficha como la vería quien aún no lo tiene, sin acciones.
+  const access = preview ? ({ kind: "buyer" } as const) : real;
   const { user } = useSession();
   const { openAuth } = useAuthModal();
   const { notify } = useNotice();
@@ -48,12 +50,13 @@ export function RecetarioAccess({ r }: { r: Recetario }) {
   const unverified = Boolean(user && !user.emailVerified);
   // Sin correo confirmado se puede mirar, pero no comprar (el servidor lo volverá a exigir en el checkout).
   const buy = () => {
+    if (preview) return;
     if (access.kind === "guest") return openAuth("register");
     if (unverified) return notify({ message: "Confirma tu correo para poder comprar. Te lo hemos enviado al registrarte.", duration: 7000 });
     setCheckout(true);
   };
   const buyLabel = access.kind === "guest" ? "Crear cuenta y comprar" : "Comprar recetario";
-  const hasBar = access.kind === "guest" || access.kind === "buyer" || access.kind === "ready";
+  const hasBar = !preview && (access.kind === "guest" || access.kind === "buyer" || access.kind === "ready");
 
   return (
     <>
@@ -81,7 +84,7 @@ export function RecetarioAccess({ r }: { r: Recetario }) {
           ) : access.kind === "loading" ? null : (
             <>
               <UnverifiedWarning className="mb-3" />
-              <Button variant="sell" size="lg" className="w-full" onClick={buy}>
+              <Button variant="sell" size="lg" className="w-full" onClick={buy} disabled={preview}>
                 {buyLabel}
               </Button>
               {access.kind === "guest" ? (
