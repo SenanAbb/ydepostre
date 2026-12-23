@@ -3,6 +3,7 @@ import { z } from "zod";
 import { json } from "@/lib/auth/request";
 import { processVersion } from "@/lib/recetarios/process";
 import { adminRecetario, serviceResponse } from "@/lib/recetarios/route-helpers";
+import { MAX_PDF_BYTES } from "@/lib/recetarios/schema";
 import { attachPdf, getDraft } from "@/lib/recetarios/service";
 import { storage } from "@/lib/storage";
 
@@ -25,8 +26,13 @@ export async function POST(request: Request, ctx: RouteContext<"/api/admin/recet
   if (parsed.data.key) {
     const key = parsed.data.key;
     if (!new RegExp(`^pdf/${guard.id}/v\\d+-[0-9a-f-]{36}\\.pdf$`).test(key)) return json({ error: "invalid_data", message: "Clave no válida." }, { status: 400 });
-    // El archivo tiene que existir de verdad en la zona privada.
-    if (!(await storage().getPrivate(key).then((b) => b.length > 0, () => false))) return json({ error: "invalid_data", message: "No se ha encontrado el PDF subido. Inténtalo de nuevo." }, { status: 400 });
+    // El archivo tiene que existir de verdad en la zona privada y no pasar del límite (la URL firmada fija el tamaño, esto es la segunda barrera).
+    const size = await storage().privateSize(key).catch(() => null);
+    if (!size) return json({ error: "invalid_data", message: "No se ha encontrado el PDF subido. Inténtalo de nuevo." }, { status: 400 });
+    if (size > MAX_PDF_BYTES) {
+      await storage().deletePrivate(key).catch(() => {});
+      return json({ error: "invalid_data", message: `El PDF debe pesar como máximo ${MAX_PDF_BYTES / 1024 / 1024} MB.` }, { status: 400 });
+    }
     const attached = await attachPdf(guard.id, key);
     if (!attached.ok) return serviceResponse(attached);
     versionId = attached.versionId;

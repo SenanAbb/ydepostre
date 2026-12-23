@@ -36,8 +36,8 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/admin/rece
   const result =
     "content" in body ? await updateDraft(guard.id, body.content)
     : "featuredRank" in body ? await setFeaturedRank(guard.id, body.featuredRank)
-    : "archived" in body ? await setArchived(guard.id, body.archived)
-    : "publish" in body ? await publishDraft(guard.id)
+    : "archived" in body ? await setArchived(guard.id, body.archived, guard.admin.id)
+    : "publish" in body ? await publishDraft(guard.id, guard.admin.id)
     : "discardDraft" in body ? await discardDraft(guard.id)
     : await startNewVersion(guard.id);
   // Sin tiempo de gracia: tras publicar o archivar, la siguiente visita ya ve el catálogo nuevo.
@@ -51,9 +51,9 @@ export async function DELETE(request: Request, ctx: RouteContext<"/api/admin/rec
   if ("error" in guard) return guard.error;
   const body = (await request.json().catch(() => null)) as { confirmTitle?: unknown } | null;
   if (typeof body?.confirmTitle === "string") {
-    const result = await deleteArchived(guard.id, body.confirmTitle);
+    const result = await deleteArchived(guard.id, body.confirmTitle, guard.admin.id);
     if (result.ok) revalidateTag(CATALOG_TAG, { expire: 0 });
     return serviceResponse(result);
   }
-  return serviceResponse(await deleteNeverPublished(guard.id));
+  return serviceResponse(await deleteNeverPublished(guard.id, guard.admin.id));
 }

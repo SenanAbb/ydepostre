@@ -8,7 +8,9 @@ import sharp, { type Sharp } from "sharp";
 import { db } from "@/lib/db";
 import { storage } from "@/lib/storage";
 
+import { assetPrefix, dropPrefixIfUnused, withDraft } from "./assets";
 import type { PageAsset, VersionAssets } from "./schema";
+import { PROCESSING_STALE_MS } from "./service";
 
 const CLEAR_W = 720;
 const LOCKED_W = 96;
@@ -84,14 +86,12 @@ function findIllustration(doc: mupdf.Document, firstPage: number, total: number)
   return null;
 }
 
-/** ¿Usa otra versión de este recetario las imágenes de esa carpeta? (un borrador nuevo hereda las de la publicada) */
-export async function prefixUsedElsewhere(recetarioId: string, versionId: string, prefix: string): Promise<boolean> {
-  const others = await db.recetarioVersion.findMany({ where: { recetarioId, id: { not: versionId } }, select: { assets: true } });
-  return others.some((o) => JSON.stringify(o.assets ?? "").includes(`"${prefix}/`));
-}
-
-async function fail(id: string, message: string): Promise<void> {
-  await db.recetarioVersion.update({ where: { id }, data: { processing: "failed", processingError: message } });
+/** Marca el procesado como fallido, solo si esta pasada («startedAt») sigue siendo la vigente y el borrador sigue siéndolo. */
+async function fail(id: string, startedAt: Date, message: string, extra: { pdfKey?: null } = {}): Promise<void> {
+  await withDraft(id, async (tx, v) => {
+    if (v.processingStartedAt?.getTime() !== startedAt.getTime()) return;
+    await tx.recetarioVersion.update({ where: { id }, data: { processing: "failed", processingError: message, processingStartedAt: null, ...(extra.pdfKey === null ? { pdfKey: null, pdfBytes: null, pageCount: null } : {}) } });
+  });
 }
 
 /**
@@ -103,8 +103,13 @@ async function fail(id: string, message: string): Promise<void> {
 export async function processVersion(versionId: string): Promise<{ ok: true } | { ok: false; message: string }> {
   const version = await db.recetarioVersion.findUnique({ where: { id: versionId } });
   if (!version || version.state !== "draft" || !version.pdfKey) return { ok: false, message: "No hay un PDF que procesar." };
-  const claimed = await db.recetarioVersion.updateMany({ where: { id: versionId, processing: { not: "processing" } }, data: { processing: "processing", processingError: null } });
-  if (claimed.count !== 1) return { ok: false, message: "Ya se está procesando." };
+  // Reclamo atómico. Una pasada «en curso» de hace más de PROCESSING_STALE_MS se da por muerta y se puede retomar.
+  const startedAt = new Date();
+  const claimed = await db.recetarioVersion.updateMany({
+    where: { id: versionId, state: "draft", OR: [{ processing: { not: "processing" } }, { processingStartedAt: null }, { processingStartedAt: { lt: new Date(Date.now() - PROCESSING_STALE_MS) } }] },
+    data: { processing: "processing", processingError: null, processingStartedAt: startedAt },
+  });
+  if (claimed.count !== 1) return { ok: false, message: "Ya se está procesando (o el borrador ya no existe)." };
 
   const store = storage();
   const previous = version.assets as VersionAssets | null;
@@ -113,15 +118,14 @@ export async function processVersion(versionId: string): Promise<{ ok: true } | 
     const pdf = await store.getPrivate(version.pdfKey);
     if (pdf.subarray(0, 5).toString("latin1") !== "%PDF-") {
       await store.deletePrivate(version.pdfKey);
-      await db.recetarioVersion.update({ where: { id: versionId }, data: { pdfKey: null, pdfBytes: null, pageCount: null } });
-      await fail(versionId, "El archivo no es un PDF válido.");
+      await fail(versionId, startedAt, "El archivo no es un PDF válido.", { pdfKey: null });
       return { ok: false, message: "El archivo no es un PDF válido." };
     }
 
     const doc = mupdf.Document.openDocument(pdf, "application/pdf");
     const total = doc.countPages();
     if (total < 1 || total > MAX_PAGES) {
-      await fail(versionId, `El PDF debe tener entre 1 y ${MAX_PAGES} páginas.`);
+      await fail(versionId, startedAt, `El PDF debe tener entre 1 y ${MAX_PAGES} páginas.`);
       return { ok: false, message: `El PDF debe tener entre 1 y ${MAX_PAGES} páginas.` };
     }
 
@@ -155,52 +159,65 @@ export async function processVersion(versionId: string): Promise<{ ok: true } | 
     }
     doc.destroy();
 
-    const assets: VersionAssets = {
-      cover: { key: `${runPrefix}/cover.webp`, width: coverMeta.width ?? COVER_W, height: coverMeta.height ?? 0, blur: await blurDataUrl(coverPng) },
-      hero: previous?.hero ?? null,
-      heroAuto,
-      pages,
-    };
-    await db.recetarioVersion.update({ where: { id: versionId }, data: { processing: "ready", processingError: null, assets, pageCount: total, pdfBytes: BigInt(pdf.length) } });
+    const cover = { key: `${runPrefix}/cover.webp`, width: coverMeta.width ?? COVER_W, height: coverMeta.height ?? 0, blur: await blurDataUrl(coverPng) };
+    // Con el borrador bloqueado: la imagen principal pudo cambiar mientras se procesaba (se lee la actual) y, si el borrador
+    // ya se publicó o esta pasada dejó de ser la vigente, no se escribe nada.
+    const saved = await withDraft(versionId, async (tx, v) => {
+      if (v.processing !== "processing" || v.processingStartedAt?.getTime() !== startedAt.getTime()) return false;
+      const current = v.assets as VersionAssets | null;
+      const assets: VersionAssets = { cover, hero: current?.hero ?? null, heroAuto, pages };
+      await tx.recetarioVersion.update({ where: { id: versionId }, data: { processing: "ready", processingError: null, processingStartedAt: null, assets, pageCount: total, pdfBytes: BigInt(pdf.length) } });
+      return true;
+    });
+    if (!saved) {
+      await store.deletePublicPrefix(runPrefix).catch(() => {});
+      return { ok: false, message: "El borrador cambió mientras se procesaba. Vuelve a intentarlo." };
+    }
 
     // La pasada anterior ya no se usa.
-    const oldPrefix = previous?.cover?.key.split("/").slice(0, 3).join("/");
-    if (oldPrefix && oldPrefix !== runPrefix && !(await prefixUsedElsewhere(version.recetarioId, versionId, oldPrefix))) await store.deletePublicPrefix(oldPrefix).catch((e) => console.error("No se pudo borrar el procesado anterior:", e));
+    const oldPrefix = previous?.cover ? assetPrefix(previous.cover.key) : null;
+    if (oldPrefix && oldPrefix !== runPrefix) await dropPrefixIfUnused(version.recetarioId, versionId, oldPrefix);
     return { ok: true };
   } catch (e) {
     console.error("Error procesando el PDF del recetario:", e);
     await store.deletePublicPrefix(runPrefix).catch(() => {});
-    await fail(versionId, "No se ha podido procesar el PDF. Comprueba que no esté dañado ni protegido con contraseña.");
+    await fail(versionId, startedAt, "No se ha podido procesar el PDF. Comprueba que no esté dañado ni protegido con contraseña.");
     return { ok: false, message: "No se ha podido procesar el PDF." };
   }
 }
 
 /** Imagen principal opcional (el postre) para las tarjetas y la portada: se recomprime y se limita su tamaño. */
-export async function storeHeroImage(recetarioId: string, versionId: string, input: Buffer): Promise<void> {
-  const image = sharp(input, { limitInputPixels: 50_000_000 }).rotate().resize({ width: 1200, withoutEnlargement: true });
+export async function storeHeroImage(recetarioId: string, versionId: string, input: Buffer): Promise<boolean> {
+  const image = sharp(input, { limitInputPixels: 50_000_000 }).rotate().resize({ width: HERO_W, withoutEnlargement: true });
   const out = await webp(image, 82);
   const meta = await sharp(out).metadata();
-  const small = await sharp(out).resize(12).webp({ quality: 40 }).toBuffer();
   const key = `recetarios/${recetarioId}/hero-${randomBytes(4).toString("hex")}/hero.webp`;
   await storage().putPublic(key, out, "image/webp");
 
-  const version = await db.recetarioVersion.findUniqueOrThrow({ where: { id: versionId } });
-  const assets = version.assets as VersionAssets | null;
-  const previousKey = assets?.hero?.key;
-  const hero = { key, width: meta.width ?? 0, height: meta.height ?? 0, blur: `data:image/webp;base64,${small.toString("base64")}` };
+  const hero = { key, width: meta.width ?? 0, height: meta.height ?? 0, blur: await blurDataUrl(out) };
   // Si el PDF aún no está procesado, la imagen espera en `assets` sin portada; el procesado la conserva.
-  await db.recetarioVersion.update({ where: { id: versionId }, data: { assets: { ...assets, cover: assets?.cover ?? null, pages: assets?.pages ?? [], hero } satisfies VersionAssets } });
-  const previousPrefix = previousKey?.split("/").slice(0, 3).join("/");
-  if (previousPrefix && !(await prefixUsedElsewhere(recetarioId, versionId, previousPrefix))) await storage().deletePublicPrefix(previousPrefix).catch(() => {});
+  const previousKey = await withDraft(versionId, async (tx, v) => {
+    const assets = v.assets as VersionAssets | null;
+    await tx.recetarioVersion.update({ where: { id: versionId }, data: { assets: { ...assets, cover: assets?.cover ?? null, pages: assets?.pages ?? [], hero } satisfies VersionAssets } });
+    return assets?.hero?.key ?? "";
+  });
+  if (previousKey === null) {
+    await storage().deletePublicPrefix(assetPrefix(key)).catch(() => {}); // el borrador ya no existe: no dejar la imagen huérfana
+    return false;
+  }
+  if (previousKey) await dropPrefixIfUnused(recetarioId, versionId, assetPrefix(previousKey));
+  return true;
 }
 
 /** Quita la foto subida a mano: el sello vuelve a la ilustración sacada del PDF (o a la portada si no había). */
-export async function removeHeroImage(recetarioId: string, versionId: string): Promise<void> {
-  const version = await db.recetarioVersion.findUniqueOrThrow({ where: { id: versionId } });
-  const assets = version.assets as VersionAssets | null;
-  const key = assets?.hero?.key;
-  if (!assets || !key) return;
-  await db.recetarioVersion.update({ where: { id: versionId }, data: { assets: { ...assets, hero: null } satisfies VersionAssets } });
-  const prefix = key.split("/").slice(0, 3).join("/");
-  if (!(await prefixUsedElsewhere(recetarioId, versionId, prefix))) await storage().deletePublicPrefix(prefix).catch(() => {});
+export async function removeHeroImage(recetarioId: string, versionId: string): Promise<boolean> {
+  const key = await withDraft(versionId, async (tx, v) => {
+    const assets = v.assets as VersionAssets | null;
+    if (!assets?.hero) return "";
+    await tx.recetarioVersion.update({ where: { id: versionId }, data: { assets: { ...assets, hero: null } satisfies VersionAssets } });
+    return assets.hero.key;
+  });
+  if (key === null) return false;
+  if (key) await dropPrefixIfUnused(recetarioId, versionId, assetPrefix(key));
+  return true;
 }

@@ -13,8 +13,7 @@ export type VersionAssets = {
   pages: PageAsset[];
 };
 
-/** Tamaño máximo de un PDF de recetario. */
-export const MAX_PDF_BYTES = 40 * 1024 * 1024;
+export { MAX_PDF_BYTES, publishProblems } from "./rules";
 
 const text = (max: number) => z.string().trim().max(max);
 
@@ -35,18 +34,6 @@ export const ContentSchema = z.object({
   reviewed: z.array(text(60).min(1)).max(8),
 });
 export type Content = z.infer<typeof ContentSchema>;
-
-/** Lo que falta para poder publicar un borrador (vacío = listo). */
-export function publishProblems(v: { title: string; blurb: string; summary: string; usd: unknown; processing: string; assets: unknown; pdfKey: string | null }): string[] {
-  const problems: string[] = [];
-  if (!v.title.trim()) problems.push("Falta el título.");
-  if (!v.summary.trim()) problems.push("Falta el resumen corto.");
-  if (!v.blurb.trim()) problems.push("Falta la descripción.");
-  if (v.usd === null) problems.push("Falta el precio en USD.");
-  if (!v.pdfKey) problems.push("Falta subir el PDF.");
-  else if (v.processing !== "ready" || !v.assets) problems.push("El PDF aún no se ha procesado.");
-  return problems;
-}
 
 export const slugify = (title: string) =>
   title

@@ -253,6 +253,7 @@ model RecetarioVersion {
   samplePages     Int              @default(2) @map("sample_pages")
   processing      ProcessingStatus @default(pending)
   processingError String?          @map("processing_error")
+  processingStartedAt DateTime?    @map("processing_started_at") @db.Timestamptz(6)
   /// {cover, hero, pages[]}: claves de las imágenes ya procesadas (almacenamiento público).
   assets          Json?
   publishedAt     DateTime?        @map("published_at") @db.Timestamptz(6)
@@ -263,4 +264,17 @@ model RecetarioVersion {
 
   @@unique([recetarioId, version])
   @@map("recetario_versions")
+}
+
+/// Auditoría de acciones de admin sobre recetarios (sin FK al recetario: el borrado definitivo deja rastro).
+model RecetarioAction {
+  id          BigInt   @id @default(autoincrement())
+  adminId     String   @map("admin_id") @db.Uuid
+  recetarioId String   @map("recetario_id") @db.Uuid
+  action      String
+  detail      Json     @default("{}")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([recetarioId, createdAt(sort: Desc)])
+  @@map("recetario_actions")
 }

@@ -8,7 +8,7 @@ import type { Content, VersionAssets } from "./schema";
 const url = (key: string | undefined) => (key ? storage().publicUrl(key) : null);
 
 /** Versión tal como la ve el panel de administración (las claves de almacenamiento se convierten en URLs de vista previa). */
-export function versionDto(v: RecetarioVersion) {
+function versionDto(v: RecetarioVersion) {
   const assets = v.assets as VersionAssets | null;
   const content: Content = {
     title: v.title,
@@ -41,7 +41,7 @@ export function versionDto(v: RecetarioVersion) {
   };
 }
 
-export type RecetarioWithVersions = Recetario & { versions: RecetarioVersion[] };
+type RecetarioWithVersions = Recetario & { versions: RecetarioVersion[] };
 
 /** Recetario completo para el panel: su borrador y su versión publicada (cada una puede no existir). */
 export function recetarioDto(r: RecetarioWithVersions) {

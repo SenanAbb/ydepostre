@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { FormError } from "@/components/ui/FormError";
 import { UnsavedChangesGuard } from "@/components/ui/UnsavedChangesGuard";
 import type { AdminRecetario } from "@/lib/recetarios/dto";
-import { publishProblems } from "@/lib/recetarios/schema";
+import { publishProblems } from "@/lib/recetarios/rules";
 
 import { ContentForm, contentOf, initialForm, type FormState } from "./ContentForm";
 import { HeroSection } from "./HeroSection";
@@ -33,7 +33,7 @@ export function DraftEditor({ r, onChanged }: { r: AdminRecetario; onChanged: ()
   const { run, busy, error } = useRecetarioAction(r.id, onChanged);
 
   const content = contentOf(form);
-  const problems = publishProblems({ ...content, processing: draft.processing, assets: draft.coverUrl, pdfKey: draft.hasPdf ? "pdf" : null });
+  const problems = publishProblems({ ...content, hasPdf: draft.hasPdf, ready: draft.processing === "ready" && !!draft.coverUrl });
   const pdfDone = !problems.some((p) => stepOf(p) === "paso-pdf");
   const dataDone = !problems.some((p) => stepOf(p) === "paso-datos");
 
