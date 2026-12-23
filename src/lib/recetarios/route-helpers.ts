@@ -18,7 +18,10 @@ export async function adminRecetario(request: Request, params: Promise<{ id: str
 }
 
 /** Respuesta HTTP de un resultado del servicio. */
-export const serviceResponse = (result: ServiceResult<object>) =>
-  result.ok ? json(result) : json({ error: "rejected", message: result.message }, { status: result.status });
+export const serviceResponse = (result: ServiceResult<object>) => {
+  if (result.ok) return json(result);
+  const { status, ...rest } = result; // `rest` lleva el mensaje y, si el servicio la añade, información extra (p. ej. el cupo)
+  return json({ error: "rejected", ...rest, ok: undefined }, { status });
+};
 
 export { notFound };

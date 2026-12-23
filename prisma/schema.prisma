@@ -278,3 +278,34 @@ model RecetarioAction {
   @@index([recetarioId, createdAt(sort: Desc)])
   @@map("recetario_actions")
 }
+
+/// Token de descarga de PDF (un solo uso, solo su SHA-256) y registro de descargas.
+model Download {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  recetarioId String    @map("recetario_id") @db.Uuid
+  versionId   String    @map("version_id") @db.Uuid
+  tokenHash   Bytes     @unique @map("token_hash")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz(6)
+  redeemedAt  DateTime? @map("redeemed_at") @db.Timestamptz(6)
+  ip          String?   @db.Inet
+
+  @@index([userId, recetarioId, createdAt(sort: Desc)])
+  @@map("downloads")
+}
+
+/// Acceso de un usuario a un recetario (compra o desbloqueo manual). FK al recetario RESTRICT: no se borra con accesos.
+model RecetarioAccess {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  recetarioId String   @map("recetario_id") @db.Uuid
+  source      String
+  grantedBy   String?  @map("granted_by") @db.Uuid
+  note        String?
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([userId, recetarioId])
+  @@index([recetarioId])
+  @@map("recetario_access")
+}

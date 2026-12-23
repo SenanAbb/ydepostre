@@ -186,8 +186,8 @@ export async function deleteArchived(recetarioId: string, confirmTitle: string, 
     if (r.status !== "archived") return fail(409, "Solo se borra definitivamente un recetario archivado.");
     const current = r.versions.find((v) => v.state === "published") ?? r.versions[0];
     if (confirmTitle.trim() !== current?.title) return fail(400, "El título escrito no coincide.");
-    // Aún no existen compras ni desbloqueos. Cuando existan, comprobar aquí que no haya ninguno (y que su FK al
-    // recetario NO sea ON DELETE CASCADE, o este borrado se llevaría las compras por delante).
+    // Con usuarios con acceso (compra o desbloqueo) no se borra: perderían lo que han pagado. (La FK es RESTRICT: red de seguridad.)
+    if (await tx.recetarioAccess.count({ where: { recetarioId } })) return fail(409, "Hay usuarios con acceso a este recetario: no se puede borrar definitivamente.");
 
     // El trigger de inmutabilidad solo deja borrar versiones publicadas dentro de esta transacción (migración 0014).
     await tx.$executeRaw`SELECT set_config('ydp.allow_hard_delete', 'on', true)`;
