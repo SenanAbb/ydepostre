@@ -6,8 +6,11 @@ import { useSession } from "@/components/auth/SessionProvider";
 import { Button } from "@/components/ui/Button";
 import { PasswordField, TextField } from "@/components/ui/Field";
 import { MSG } from "@/lib/validation";
+import { FormError } from "@/components/ui/FormError";
+import { sendJson } from "@/lib/api-client";
 
 import { AccountSection } from "./AccountSection";
+import { DeletionHistory } from "./DeletionHistory";
 
 type Props = {
   title: string;
@@ -41,16 +44,10 @@ function DangerAction({ title, description, endpoint, button, sending, done, typ
     if (Object.keys(found).length) return;
 
     setBusy(true);
-    try {
-      const res = await fetch(endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password, confirm }) });
-      const body = (await res.json()) as { message?: string };
-      if (!res.ok) return setFormError(body.message ?? "No hemos podido completarlo. Inténtalo de nuevo.");
-      await leave(done);
-    } catch {
-      setFormError("No hemos podido conectar. Inténtalo de nuevo en un momento.");
-    } finally {
-      setBusy(false);
-    }
+    const res = await sendJson(endpoint, { password, confirm });
+    if (res.ok) await leave(done);
+    else setFormError(res.data.message ?? "No hemos podido completarlo. Inténtalo de nuevo.");
+    setBusy(false);
   }
 
   return (
@@ -63,11 +60,7 @@ function DangerAction({ title, description, endpoint, button, sending, done, typ
         <Button type="submit" variant="sell" size="lg" className="mt-2" disabled={busy} aria-disabled={busy}>
           {busy ? sending : button}
         </Button>
-        {formError ? (
-          <p role="alert" className="text-center text-[0.95rem] font-semibold text-magenta">
-            {formError}
-          </p>
-        ) : null}
+        <FormError message={formError} />
       </form>
     </section>
   );
@@ -80,6 +73,8 @@ export function DangerZone() {
       <AccountSection title="Zona de peligro" lead="Estas acciones cierran tu sesión en todos tus dispositivos. Léelas con calma.">
         <p className="text-[0.95rem] text-ink-soft">Si solo quieres descansar un tiempo, suspende la cuenta: no pierdes nada. Si quieres que borremos tus datos, solicita la eliminación.</p>
       </AccountSection>
+
+      <DeletionHistory />
 
       <DangerAction
         title="Suspender mi cuenta"

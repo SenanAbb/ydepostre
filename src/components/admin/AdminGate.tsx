@@ -1,5 +1,7 @@
 "use client";
 
+import { SectionLayoutSkeleton } from "@/components/ui/SectionLayoutSkeleton";
+import { ListSkeleton } from "@/components/ui/Skeleton";
 import type { ReactNode } from "react";
 
 import { useAuthModal } from "@/components/auth/AuthModal";
@@ -19,7 +21,9 @@ export function AdminGate({ children }: { children: ReactNode }) {
   const { openAuth } = useAuthModal();
 
   const blocker = !ready ? (
-    <div aria-hidden="true" className="min-h-64" />
+    <SectionLayoutSkeleton items={4} contentClassName="min-w-0 max-w-[48rem]">
+      <ListSkeleton rows={3} />
+    </SectionLayoutSkeleton>
   ) : !user ? (
     <EmptyState icon={<LockIcon className="size-8" />} title="Entra para continuar" text="El panel de administración es solo para el equipo.">
       <Button variant="primary" size="lg" onClick={() => openAuth("login")}>

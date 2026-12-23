@@ -50,11 +50,20 @@ export async function reactivateAccount(userId: string): Promise<void> {
 /**
  * Ejecuta la eliminación: borra los datos personales y conserva la fila (los pedidos y pagos que la ley obliga a
  * guardar siguen apuntando a ella, ya anónima). Todo en una transacción; cierra la solicitud y anota quién la resolvió.
+ * Es irreversible, así que reclama la solicitud y la cuenta de forma condicional: si la usuaria se reactivó (o ya la
+ * resolvió otro admin) a la vez, no se borra nada y devuelve false.
  */
-export async function anonymizeAccount(requestId: string, userId: string, adminId: string): Promise<void> {
+export async function anonymizeAccount(requestId: string, userId: string, adminId: string): Promise<boolean> {
   const now = new Date();
-  await db.$transaction([
-    db.user.update({
+  return db.$transaction(async (tx) => {
+    const claimed = await tx.accountDeletionRequest.updateMany({
+      where: { id: requestId, userId, status: "pending" },
+      data: { status: "completed", resolvedAt: now, resolvedBy: adminId },
+    });
+    const user = await tx.user.findUnique({ where: { id: userId }, select: { email: true, deactivatedAt: true, anonymizedAt: true } });
+    if (claimed.count !== 1 || !user?.deactivatedAt || user.anonymizedAt) return false;
+
+    await tx.user.update({
       where: { id: userId },
       data: {
         name: "Cuenta eliminada",
@@ -68,9 +77,13 @@ export async function anonymizeAccount(requestId: string, userId: string, adminI
         deletionRequestedAt: null,
         anonymizedAt: now,
       },
-    }),
-    db.session.deleteMany({ where: { userId } }),
-    db.authToken.deleteMany({ where: { userId } }),
-    db.accountDeletionRequest.update({ where: { id: requestId }, data: { status: "completed", resolvedAt: now, resolvedBy: adminId } }),
-  ]);
+    });
+    await tx.session.deleteMany({ where: { userId } });
+    await tx.authToken.deleteMany({ where: { userId } });
+    // Rastros con el correo original (límites de intentos). `consents` NO se toca: es de solo añadir (la BD lo impide)
+    // porque es la prueba legal de lo que la usuaria aceptó y cuándo, y ya queda sin nombre ni correo al anonimizar la cuenta.
+    await tx.loginAttempt.deleteMany({ where: { email: user.email } });
+    await tx.passwordResetRequest.deleteMany({ where: { email: user.email } });
+    return true;
+  });
 }

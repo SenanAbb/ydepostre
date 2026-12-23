@@ -29,7 +29,9 @@ export async function POST(request: Request, ctx: RouteContext<"/api/admin/delet
   // Se captura antes de anonimizar: después el correo y el nombre ya no existen.
   const { email, name } = req.user;
   if (parsed.data.action === "complete") {
-    await anonymizeAccount(id, req.userId, auth.admin.id);
+    if (!(await anonymizeAccount(id, req.userId, auth.admin.id))) {
+      return json({ error: "not_pending", message: "Esa solicitud ya no está pendiente (el usuario la ha cancelado o ya está resuelta)." }, { status: 409 });
+    }
     await sendMail(deletionCompletedMail(email, name)).catch((e) => console.error("Correo de eliminación no enviado:", e));
   } else {
     const { note } = parsed.data;
