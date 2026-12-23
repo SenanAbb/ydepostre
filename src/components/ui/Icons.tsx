@@ -130,6 +130,16 @@ export function WhatsAppIcon(p: P) {
     </svg>
   );
 }
+export function CookieIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <path d="M20.5 12.5A8.5 8.5 0 1 1 11.5 3.5 3.5 3.5 0 0 0 15 7a3 3 0 0 0 3.5 3 2.5 2.5 0 0 0 2 2.5z" />
+      <circle cx="9" cy="10" r="0.9" fill="currentColor" />
+      <circle cx="13" cy="15" r="0.9" fill="currentColor" />
+      <circle cx="8.5" cy="15" r="0.9" fill="currentColor" />
+    </svg>
+  );
+}
 export function HomeIcon(p: P) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>

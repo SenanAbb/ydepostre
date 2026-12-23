@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import logo from "@/assets/brand/logotipo-horizontal.svg";
 import { AuthTrigger } from "@/components/auth/AuthTrigger";
+import { CookiePreferencesButton } from "@/components/consent/CookiePreferencesButton";
 import { InstagramIcon, WhatsAppIcon } from "@/components/ui/Icons";
 import { FOOTER_COLS, INSTAGRAM, POSTRES_MENU } from "@/lib/content";
 import { WHATSAPP, whatsappUrl } from "@/lib/site";
@@ -95,6 +96,14 @@ export function Footer() {
               <Link href="/aviso-legal" className="flex min-h-11 items-center hover:text-white">
                 Aviso legal
               </Link>
+            </li>
+            <li>
+              <Link href="/cookies" className="flex min-h-11 items-center hover:text-white">
+                Política de cookies
+              </Link>
+            </li>
+            <li>
+              <CookiePreferencesButton className="flex min-h-11 items-center hover:text-white" />
             </li>
           </ul>
         </div>
