@@ -25,6 +25,7 @@ export function BottomNav() {
   return (
     <>
       <div aria-hidden="true" className="h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-cobalt-900 lg:hidden" />
+      <div aria-hidden="true" className="tabbar-shadow lg:hidden" />
       {/* viewTransitionName: la barra queda fuera del fundido entre páginas (si no, parpadea al navegar) */}
       <nav aria-label="Mi cuenta" className="tabbar lg:hidden" style={{ viewTransitionName: "tabbar" }}>
         <ul className="tabbar-list" style={{ "--n": ACCOUNT_NAV.length, "--idx": Math.max(activeIndex, 0) } as CSSProperties}>
