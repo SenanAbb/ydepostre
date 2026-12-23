@@ -1,0 +1,764 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   ¿Y de Postre? — tokens de marca + movimiento
+   Fuente de verdad de color/tipografía: .claude/skills/brand-system/SKILL.md
+   Capas: primitivos (@theme) → semánticos ([data-surface]) → componentes.
+   Mobile-first: todo se escribe para móvil y se amplía con sm/md/lg/xl.
+   ========================================================================== */
+
+@theme {
+  /* --- Color: hex OFICIALES del manual de identidad --- */
+  --color-cobalt: #2e41b5;
+  --color-magenta: #ca204d;
+  --color-rosa: #f1ccd2;
+  --color-crema: #faf1e0;
+  --color-gold: #e2a747;
+  --color-celeste: #b6e7fd;
+  --color-durazno: #fab683;
+  --color-beige-rosa: #f7e4df;
+
+  /* --- Color: derivados documentados (no son nuevos colores de marca) --- */
+  --color-cobalt-700: #23348f; /* hover del cobalto (brand-system: cobalt.dark) */
+  --color-cobalt-900: #162163; /* footer, texto sobre dorado */
+  --color-magenta-700: #a3173d; /* hover del magenta */
+  --color-rosa-200: #f9e2e6; /* rosa claro (brand-system: rosa.light) */
+  --color-crema-50: #fefaf2; /* tarjetas sobre crema */
+  --color-gold-300: #f4c56e; /* dorado legible sobre cobalto (5,1:1) */
+  --color-gold-600: #b8800f; /* estrellas: ≥3:1 sobre crema (el dorado base da 2:1) */
+  --color-ink: #262a3a; /* texto de cuerpo */
+  --color-ink-soft: #4c5161; /* texto secundario */
+
+  /* --- Tipografía --- */
+  --font-body: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-script: var(--font-pacifico), cursive;
+
+  /* Escala fluida (360 → 1440 px) */
+  --text-h2: clamp(2rem, 1.35rem + 2.9vw, 3.4rem);
+  --text-h2--line-height: 1.06;
+  --text-h3: clamp(1.25rem, 1.12rem + 0.55vw, 1.5rem);
+  --text-h3--line-height: 1.15;
+  --text-lead: clamp(1.05rem, 0.98rem + 0.45vw, 1.3rem);
+  --text-lead--line-height: 1.6;
+  --text-tagline: clamp(2rem, 1.3rem + 3vw, 3.1rem);
+  --text-tagline--line-height: 1.1;
+
+  /* --- Radios y sombras --- */
+  --radius-card: 1.65rem;
+  --shadow-card: 0 1px 2px rgb(38 42 58 / 0.06), 0 10px 30px -18px rgb(46 65 181 / 0.35);
+  --shadow-lift: 0 2px 4px rgb(38 42 58 / 0.05), 0 30px 60px -28px rgb(46 65 181 / 0.5);
+  --shadow-photo: 0 26px 60px -22px rgb(46 65 181 / 0.4), 0 6px 18px -10px rgb(38 42 58 / 0.3);
+
+  /* --- Movimiento --- */
+  --ease-brand: cubic-bezier(0.22, 0.61, 0.36, 1); /* entradas: llegan y se asientan */
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1); /* ease-out fuerte (paneles, menú) */
+  --ease-move: cubic-bezier(0.4, 0, 0.2, 1); /* cambios de estado visibles */
+}
+
+:root {
+  --gutter: clamp(1.25rem, 4vw, 1.75rem);
+  --header-h: 4rem;
+  --section-y: clamp(2.5rem, 1.6rem + 3vw, 4.5rem);
+  --blend: clamp(4rem, 2.5rem + 5vw, 7rem); /* altura de la fusión entre fondos */
+  --dur-fast: 180ms;
+  --dur-base: 260ms;
+  --dur-slow: 700ms;
+}
+
+/* ==========================================================================
+   Superficies (capa semántica): cada sección declara su color y todo lo
+   demás (titulares, eyebrow, lead, foco, goteo) se resuelve solo.
+   ========================================================================== */
+[data-surface] {
+  background-color: var(--surface-bg);
+  color: var(--surface-text);
+}
+/* Fusión de fondos: la sección nace con el color de la anterior y se funde con el suyo.
+   Evita el corte seco "bloque contra bloque". Se activa con data-from. */
+[data-surface][data-from] {
+  background-image: linear-gradient(
+    to bottom,
+    var(--from) 0,
+    var(--surface-bg) var(--blend)
+  );
+  background-repeat: no-repeat;
+}
+[data-surface="crema"] {
+  --surface-bg: var(--color-crema);
+  --surface-text: var(--color-ink);
+  --surface-heading: var(--color-cobalt);
+  --surface-lead: var(--color-ink-soft);
+  --surface-eyebrow: var(--color-magenta);
+  --surface-ring: var(--color-magenta);
+}
+[data-surface="crema-50"] {
+  --surface-bg: var(--color-crema-50);
+  --surface-text: var(--color-ink);
+  --surface-heading: var(--color-cobalt);
+  --surface-lead: var(--color-ink-soft);
+  --surface-eyebrow: var(--color-magenta);
+  --surface-ring: var(--color-magenta);
+}
+[data-surface="rosa"] {
+  --surface-bg: var(--color-rosa);
+  --surface-text: var(--color-ink);
+  --surface-heading: var(--color-cobalt);
+  --surface-lead: var(--color-ink);
+  --surface-eyebrow: var(--color-cobalt);
+  --surface-ring: var(--color-cobalt);
+}
+[data-surface="celeste"] {
+  --surface-bg: var(--color-celeste);
+  --surface-text: var(--color-ink);
+  --surface-heading: var(--color-cobalt);
+  --surface-lead: var(--color-ink);
+  --surface-eyebrow: var(--color-cobalt);
+  --surface-ring: var(--color-cobalt);
+}
+[data-surface="cobalt"] {
+  --surface-bg: var(--color-cobalt);
+  --surface-text: var(--color-crema-50);
+  --surface-heading: var(--color-crema-50);
+  --surface-lead: var(--color-rosa-200);
+  --surface-eyebrow: var(--color-gold-300);
+  --surface-ring: var(--color-gold-300);
+}
+[data-surface="cobalt-900"] {
+  --surface-bg: var(--color-cobalt-900);
+  --surface-text: var(--color-rosa-200);
+  --surface-heading: var(--color-crema-50);
+  --surface-lead: var(--color-rosa-200);
+  --surface-eyebrow: var(--color-gold-300);
+  --surface-ring: var(--color-gold-300);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-h) + 0.5rem);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+  body {
+    font-family: var(--font-body);
+    font-weight: 400;
+    background: var(--color-crema);
+    color: var(--color-ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: var(--surface-heading, var(--color-cobalt));
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--surface-ring, var(--color-magenta));
+    outline-offset: 3px;
+  }
+  /* Evita el parpadeo de resaltado táctil, sin quitar el foco de teclado */
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* ==========================================================================
+   Componentes base
+   ========================================================================== */
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+    position: relative;
+    z-index: 3;
+  }
+
+  .sr-only-focusable:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 300;
+    padding: 0.75rem 1.1rem;
+    border-radius: 999px;
+    background: var(--color-cobalt);
+    color: var(--color-crema-50);
+    font-weight: 600;
+    transform: translateY(-200%);
+    transition: transform var(--dur-fast) var(--ease-soft);
+  }
+  .skip-link:focus {
+    transform: none;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--surface-eyebrow, var(--color-magenta));
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-size: clamp(0.76rem, 0.72rem + 0.2vw, 0.9rem);
+    line-height: 1.3;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 2px;
+    background: currentColor;
+    flex: none;
+  }
+
+  .script {
+    font-family: var(--font-script);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .lead {
+    font-size: var(--text-lead);
+    line-height: 1.6;
+    color: var(--surface-lead, var(--color-ink-soft));
+  }
+
+  /* ---- Botones: objetivo táctil ≥44 px, feedback al pulsar ---- */
+  .btn {
+    --btn-bg: var(--color-cobalt);
+    --btn-fg: var(--color-crema-50);
+    --btn-bd: var(--color-cobalt);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55em;
+    min-height: 2.75rem;
+    padding: 0.8rem 1.6rem;
+    border-radius: 999px;
+    border: 2px solid var(--btn-bd);
+    background: var(--btn-bg);
+    color: var(--btn-fg);
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 1rem;
+    line-height: 1.1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      transform var(--dur-fast) var(--ease-brand),
+      box-shadow var(--dur-base) var(--ease-brand),
+      background-color var(--dur-fast) var(--ease-move),
+      color var(--dur-fast) var(--ease-move),
+      border-color var(--dur-fast) var(--ease-move);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-lg {
+    min-height: 3.25rem;
+    padding: 0.95rem 2rem;
+    font-size: 1.04rem;
+  }
+  .btn-sell {
+    --btn-bg: var(--color-magenta);
+    --btn-bd: var(--color-magenta);
+    --btn-fg: #fff;
+  }
+  .btn-ghost {
+    --btn-bg: transparent;
+    --btn-fg: var(--surface-heading, var(--color-cobalt));
+    --btn-bd: currentColor;
+  }
+  @media (hover: hover) {
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 28px -14px rgb(38 42 58 / 0.45);
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn-sell:hover {
+      --btn-bg: var(--color-magenta-700);
+      --btn-bd: var(--color-magenta-700);
+    }
+    .btn-primary:hover {
+      --btn-bg: var(--color-cobalt-700);
+      --btn-bd: var(--color-cobalt-700);
+    }
+    .btn-ghost:hover {
+      --btn-bg: var(--surface-heading, var(--color-cobalt));
+      --btn-fg: var(--surface-bg, var(--color-crema));
+      --btn-bd: var(--surface-heading, var(--color-cobalt));
+    }
+  }
+  .btn[disabled],
+  .btn[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  /* ---- Tarjetas ---- */
+  .card {
+    background: var(--color-crema-50);
+    border: 1px solid rgb(38 42 58 / 0.1);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+  }
+  @media (hover: hover) {
+    .card-lift {
+      transition:
+        transform var(--dur-base) var(--ease-brand),
+        box-shadow var(--dur-base) var(--ease-brand);
+    }
+    .card-lift:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lift);
+    }
+  }
+
+  /* ---- Fila con scroll-snap en móvil/tablet, rejilla en escritorio ---- */
+  .snap-row {
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    padding-bottom: 1.5rem;
+    scroll-padding-inline: var(--gutter);
+  }
+  .snap-row::-webkit-scrollbar {
+    display: none;
+  }
+  .snap-row > * {
+    flex: 0 0 min(84%, 23rem);
+    scroll-snap-align: start;
+  }
+  @media (min-width: 40rem) {
+    .snap-row > * {
+      flex-basis: min(46%, 23rem);
+    }
+  }
+  @media (min-width: 64rem) {
+    .snap-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.6rem;
+      overflow: visible;
+      margin-inline: 0;
+      padding-inline: 0;
+      padding-bottom: 0;
+    }
+    .snap-row > * {
+      flex: none;
+    }
+  }
+}
+
+/* ==========================================================================
+   Goteo (separador de marca): cuelga de una sección sobre la siguiente.
+   Mismo color que la superficie de origen → se lee como "chorreando".
+   ========================================================================== */
+.drip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 3px); /* solape de 3 px: elimina la costura entre secciones */
+  height: clamp(3rem, 1.6rem + 5.5vw, 6rem);
+  z-index: 5;
+  line-height: 0;
+  pointer-events: none;
+  color: var(--surface-bg);
+}
+.drip svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  overflow: visible;
+}
+
+/* ==========================================================================
+   Formas flotantes decorativas
+   ========================================================================== */
+.floaties {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.shape {
+  position: absolute;
+  display: none;
+}
+@media (min-width: 48rem) {
+  .shape {
+    display: block;
+  }
+}
+.shape svg {
+  width: 100%;
+  height: auto;
+}
+/* Silueta de utensilios (elem.svg) teñible con currentColor */
+.shape-elem {
+  aspect-ratio: 246 / 219.5;
+  background-color: currentColor;
+  -webkit-mask: url("/brand/elem.svg") center / contain no-repeat;
+  mask: url("/brand/elem.svg") center / contain no-repeat;
+}
+
+/* ==========================================================================
+   Movimiento
+   Principios (skills design-motion-principles + vercel-react-view-transitions):
+   - Solo transform / opacity / filter. Entradas: opacidad + desplazamiento corto + desenfoque leve.
+   - Salidas más sutiles que las entradas. Curvas propias, nunca `ease` a secas.
+   - Bucles decorativos solo con prefers-reduced-motion: no-preference y solo mientras la sección es visible.
+   - Hover solo con (hover: hover). Nada de pulsos que reclamen atención.
+   ========================================================================== */
+
+/* Entrada al cargar la página (solo CSS: no depende de JS ni retrasa el LCP) */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+@keyframes enter-photo {
+  from {
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes enter-logo {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.95);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+.enter {
+  animation: enter 0.8s var(--ease-brand) both;
+  animation-delay: var(--d, 0ms);
+}
+.enter-logo {
+  animation: enter-logo 1s var(--ease-soft) both;
+  animation-delay: var(--d, 0ms);
+}
+.enter-photo {
+  animation: enter-photo 0.9s var(--ease-soft) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Revelado al hacer scroll. Oculto SOLO si hay JS (clase .js en <html>),
+   así sin JS el contenido nunca queda invisible. */
+[data-reveal] {
+  transition:
+    opacity 0.7s var(--ease-brand),
+    transform 0.7s var(--ease-brand),
+    filter 0.7s var(--ease-brand);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+.js [data-reveal]:not([data-in]) {
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(3px);
+}
+.js [data-reveal="photo"]:not([data-in]) {
+  filter: none;
+  transform: translateY(22px) scale(0.98);
+}
+
+/* Bucles decorativos (flotar y goteo): solo si el usuario no pidió menos movimiento */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes floaty {
+    0%,
+    100% {
+      transform: translateY(0) rotate(0deg);
+    }
+    50% {
+      transform: translateY(-14px) rotate(4deg);
+    }
+  }
+  @keyframes ooze {
+    0%,
+    100% {
+      transform: scaleY(1);
+    }
+    50% {
+      transform: scaleY(1.16);
+    }
+  }
+  [data-inview] .shape {
+    animation: floaty var(--dur, 9s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .drip .blob {
+    transform-box: fill-box;
+    transform-origin: top center;
+  }
+  .drip .droplet {
+    transform-box: fill-box;
+    transform-origin: top center;
+  }
+  [data-inview] .drip .droplet {
+    animation: droplet-fall 7s ease-in infinite;
+  }
+  [data-inview] .drip .blob {
+    animation: ooze 5.5s ease-in-out infinite;
+  }
+}
+
+/* Carrusel con fundido cruzado (crossfade) */
+.xfade-slide {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.9s var(--ease-move),
+    visibility 0s linear 0.9s;
+}
+.xfade-slide[data-active] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.9s var(--ease-move),
+    visibility 0s;
+}
+
+/* Galería: zoom sutil solo con puntero fino */
+@media (hover: hover) {
+  .zoom-img {
+    transition: transform 0.9s var(--ease-soft);
+  }
+  .zoom-frame:hover .zoom-img {
+    transform: scale(1.045);
+  }
+}
+
+/* ==========================================================================
+   Cabecera + menú móvil
+   ========================================================================== */
+.site-header {
+  background: transparent;
+  transition:
+    background-color var(--dur-base) var(--ease-move),
+    box-shadow var(--dur-base) var(--ease-move);
+}
+.site-header[data-scrolled] {
+  background: rgb(250 241 224 / 0.9);
+  box-shadow: 0 1px 0 rgb(38 42 58 / 0.1);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .site-header[data-scrolled] {
+    background: rgb(250 241 224 / 0.82);
+    backdrop-filter: blur(14px) saturate(1.2);
+  }
+}
+
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.15rem;
+  font-weight: 500;
+  font-size: 0.96rem;
+  color: var(--color-ink);
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.45rem;
+  height: 2px;
+  background: var(--color-magenta);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-brand);
+}
+.nav-link[aria-current="true"]::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) {
+  .nav-link:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+/* Menú móvil: <dialog> nativo (foco atrapado y Esc gratis) con entrada animada */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-crema);
+  color: var(--color-ink);
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity var(--dur-base) var(--ease-soft),
+    transform var(--dur-base) var(--ease-soft),
+    display var(--dur-base) allow-discrete,
+    overlay var(--dur-base) allow-discrete;
+}
+.mobile-menu[open] {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .mobile-menu[open] {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+.mobile-menu .menu-item {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity var(--dur-base) var(--ease-soft),
+    transform var(--dur-base) var(--ease-soft);
+  transition-delay: calc(var(--i, 0) * 45ms + 60ms);
+}
+.mobile-menu[open] .menu-item {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .mobile-menu[open] .menu-item {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+html:has(.mobile-menu[open]) {
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   Marcado de placeholders (solo en desarrollo): ver docs/placeholders-produccion.md
+   ========================================================================== */
+body[data-env="dev"] [data-placeholder] {
+  outline: 2px dashed rgb(202 32 77 / 0.55);
+  outline-offset: 4px;
+}
+
+/* ==========================================================================
+   View Transitions entre páginas (React <ViewTransition>)
+   Cabecera aislada (no se anima con la página) + fundido entre rutas.
+   ========================================================================== */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+/* Cabecera con backdrop-filter: ocultar la instantánea vieja evita el parpadeo */
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
+
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+::view-transition-old(.page-out) {
+  animation: 150ms var(--ease-move) both vt-fade reverse;
+}
+::view-transition-new(.page-in) {
+  animation: 240ms var(--ease-brand) 120ms both vt-fade;
+}
+
+/* ==========================================================================
+   Movimiento reducido: se mantienen los cambios de estado (opacidad corta),
+   se eliminan desplazamientos, desenfoques y bucles.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .enter,
+  .enter-logo,
+  .enter-photo {
+    animation: none;
+  }
+  [data-reveal] {
+    transition: opacity 0.2s linear;
+    transition-delay: 0s;
+  }
+  .js [data-reveal]:not([data-in]),
+  .js [data-reveal="photo"]:not([data-in]) {
+    transform: none;
+    filter: none;
+  }
+  .xfade-slide,
+  .xfade-slide[data-active] {
+    transition-duration: 0.2s, 0s;
+  }
+  .mobile-menu,
+  .mobile-menu .menu-item {
+    transform: none;
+    transition-duration: 0.01ms;
+    transition-delay: 0s;
+  }
+  .btn,
+  .card-lift,
+  .zoom-img {
+    transition-duration: 0.01ms;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Gotita suelta: cae un poco y se desvanece, luego reaparece */
+@keyframes droplet-fall {
+  0%, 12% { transform: translateY(-3px); opacity: 0; }
+  28% { transform: translateY(0); opacity: 1; }
+  72% { transform: translateY(6px); opacity: 1; }
+  100% { transform: translateY(14px); opacity: 0; }
+}

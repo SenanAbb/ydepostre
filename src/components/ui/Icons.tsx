@@ -1,0 +1,116 @@
+import type { SVGProps } from "react";
+
+type P = SVGProps<SVGSVGElement>;
+
+const line = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 6,
+  strokeLinejoin: "round",
+  strokeLinecap: "round",
+} as const;
+
+/** Iconos de trazo grueso y redondeado (estilo del menú de la marca). */
+export function WhiskIcon(p: P) {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" {...line} {...p}>
+      <path d="M50 14 L50 40" />
+      <path d="M50 40 Q34 56 40 84 M50 40 Q66 56 60 84 M50 40 Q50 60 50 84" />
+      <path d="M40 84 Q50 92 60 84" />
+    </svg>
+  );
+}
+export function HeartIcon(p: P) {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" {...line} {...p}>
+      <path d="M50 82 C18 60 22 30 42 30 C50 30 50 40 50 40 C50 40 50 30 58 30 C78 30 82 60 50 82 Z" />
+    </svg>
+  );
+}
+export function RoscaIcon(p: P) {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" {...line} {...p}>
+      <ellipse cx="50" cy="58" rx="34" ry="22" />
+      <ellipse cx="50" cy="58" rx="11" ry="7" />
+      <path d="M28 44 q8 -10 22 -10 q14 0 22 10" />
+    </svg>
+  );
+}
+export function CakeIcon(p: P) {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" {...line} {...p}>
+      <path d="M20 80 L20 52 Q20 44 50 44 Q80 44 80 52 L80 80 Z" />
+      <path d="M20 60 Q35 70 50 60 Q65 70 80 60" />
+      <path d="M50 44 L50 30 M50 28 q-6 -8 0 -12 q6 4 0 12" />
+    </svg>
+  );
+}
+export function DownloadIcon(p: P) {
+  return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" {...line} {...p}>
+      <path d="M50 18 L50 62 M32 46 L50 64 L68 46" />
+      <path d="M24 76 L76 76" />
+    </svg>
+  );
+}
+
+/* --- Iconos de interfaz (trazo fino, 24 px) --- */
+const ui = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2.2,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
+
+export function MenuIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  );
+}
+export function CloseIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+export function ChevronIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <path d="M9 5l7 7-7 7" />
+    </svg>
+  );
+}
+export function PauseIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <path d="M8 5v14M16 5v14" />
+    </svg>
+  );
+}
+export function PlayIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" {...p}>
+      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+    </svg>
+  );
+}
+export function CheckIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+export function InstagramIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+    </svg>
+  );
+}

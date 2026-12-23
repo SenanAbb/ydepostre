@@ -1,0 +1,49 @@
+import { Reveal } from "@/components/motion/Reveal";
+import { Section } from "@/components/ui/Section";
+import { SectionHead } from "@/components/ui/SectionHead";
+import { Shape } from "@/components/ui/Shape";
+import { STEPS } from "@/lib/content";
+
+export function ComoFunciona() {
+  return (
+    <Section
+      id="como"
+      surface="cobalt"
+      drip
+      labelledBy="como-title"
+      className="pt-[calc(var(--section-y)+1rem)]"
+      floaties={
+        <>
+          <Shape kind="elem" style={{ top: "12%", left: "3%", width: "100px", color: "var(--color-celeste)" }} dur={12} />
+          <Shape kind="whisk" style={{ bottom: "12%", right: "5%", width: "72px", color: "var(--color-gold)" }} dur={10} delay={-3} />
+        </>
+      }
+    >
+      <SectionHead
+        id="como-title"
+        eyebrow="Fácil y al momento"
+        title={
+          <>
+            De la web a tu horno en <span className="script">3 pasos</span>
+          </>
+        }
+      />
+      <ol className="grid gap-4 md:grid-cols-3 md:gap-6">
+        {STEPS.map((s, i) => (
+          <Reveal
+            as="li"
+            key={s.n}
+            index={i}
+            className="rounded-(--radius-card) border border-white/20 bg-white/10 p-7 sm:p-8"
+          >
+            <span className="script block text-[2.6rem] leading-none text-gold-300" aria-hidden="true">
+              {s.n}
+            </span>
+            <h3 className="mt-3 text-h3">{s.title}</h3>
+            <p className="mt-2 text-[0.97rem] text-rosa-200">{s.text}</p>
+          </Reveal>
+        ))}
+      </ol>
+    </Section>
+  );
+}
