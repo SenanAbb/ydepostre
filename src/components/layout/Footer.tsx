@@ -14,7 +14,7 @@ const linkClass = "flex min-h-11 items-center text-[0.95rem] text-rosa-200 trans
 /** Pie de página. PLACEHOLDER-PROD: links definitivos y datos de contacto pendientes de la clienta. */
 export function Footer() {
   return (
-    <footer data-surface="cobalt-900" data-from="cobalt" style={{ "--from": "var(--color-cobalt)" } as React.CSSProperties} data-placeholder className="pb-6 pt-12">
+    <footer data-surface="cobalt-900" data-placeholder className="pb-6 pt-[calc(3rem+55px*var(--gfx-k))]">
       <div className="wrap">
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="col-span-2 lg:col-span-1">

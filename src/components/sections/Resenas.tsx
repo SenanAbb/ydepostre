@@ -9,6 +9,7 @@ export function Resenas() {
     <Section
       id="resenas"
       surface="celeste"
+      edge="drip"
       labelledBy="resenas-title"
       scatter={{ tone: "cobalt", count: 5, spacing: 26, seed: 21, keepClear: { x: 20, y: 0, w: 60, h: 20 }, aspect: 1.5 }}
     >

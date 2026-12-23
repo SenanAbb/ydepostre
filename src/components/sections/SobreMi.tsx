@@ -10,8 +10,7 @@ export function SobreMi() {
     <Section
       id="historia"
       surface="crema"
-      from="celeste"
-      drip
+      edge="drip"
       labelledBy="historia-title"
       scatter={{ tone: "rosa", count: 5, spacing: 26, seed: 17, aspect: 1.4 }}
       floaties={<Shape kind="elem" style={{ top: "8%", right: "4%", width: "104px", color: "var(--color-rosa)" }} dur={12} />}

@@ -53,7 +53,7 @@ export function Recetarios() {
     <Section
       id="recetarios"
       surface="rosa"
-      from="crema"
+      edge="wave"
       labelledBy="recetarios-title"
       scatter={{ tone: "magenta", count: 4, spacing: 28, seed: 11, keepClear: { x: 20, y: 0, w: 60, h: 20 }, aspect: 1.2 }}
       floaties={

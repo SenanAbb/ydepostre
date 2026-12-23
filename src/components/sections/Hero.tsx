@@ -14,6 +14,7 @@ export function Hero() {
     <Section
       id="inicio"
       surface="crema"
+      edge="drip"
       className="overflow-x-clip pt-[calc(var(--header-h)+1rem)] pb-10 lg:pt-[calc(var(--header-h)+2.5rem)]"
       scatter={{ tone: "rosa", count: 6, spacing: 24, seed: 3, aspect: 1.5 }}
       floaties={

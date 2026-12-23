@@ -9,7 +9,7 @@ export function ComoFunciona() {
     <Section
       id="como"
       surface="cobalt"
-      drip
+      edge="wave"
       labelledBy="como-title"
       scatter={{ tone: "light", count: 5, spacing: 26, seed: 9, keepClear: { x: 20, y: 0, w: 60, h: 20 }, aspect: 1.4 }}
       floaties={

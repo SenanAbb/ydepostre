@@ -6,14 +6,15 @@ import { surfaceVar, type Surface } from "@/lib/surfaces";
 
 import { Drip } from "./Drip";
 import { Scatter } from "./Scatter";
+import { Wave } from "./Wave";
 
 type Props = {
   id?: string;
   surface: Surface;
   /** Superficie de la sección anterior: el fondo se funde suavemente desde ese color (sin corte seco). */
   from?: Surface;
-  /** Goteo de marca sobre la sección siguiente (para contrastes fuertes donde el degradado quedaría turbio). */
-  drip?: boolean;
+  /** Borde de marca que cuelga sobre la sección siguiente: goteo (contrastes fuertes) u ondas (cambios suaves). */
+  edge?: "drip" | "wave";
   /** Utensilios de marca dispersos por capas (ver Scatter): tono y dispersión por sección. */
   scatter?: ComponentProps<typeof Scatter>;
   /** Formas flotantes decorativas (<Shape />). */
@@ -28,7 +29,7 @@ export function Section({
   id,
   surface,
   from,
-  drip,
+  edge,
   scatter,
   floaties,
   labelledBy,
@@ -53,7 +54,7 @@ export function Section({
         </div>
       ) : null}
       <div className={cn("wrap", wrapClassName)}>{children}</div>
-      {drip ? <Drip /> : null}
+      {edge === "drip" ? <Drip /> : edge === "wave" ? <Wave /> : null}
     </InView>
   );
 }
