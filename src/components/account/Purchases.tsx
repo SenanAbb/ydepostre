@@ -4,16 +4,16 @@ import { useSession } from "@/components/auth/SessionProvider";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CardIcon } from "@/components/ui/Icons";
-import { MY_RECETARIOS, RECETARIOS } from "@/lib/content";
+import { MY_RECETARIOS, type Recetario } from "@/lib/content";
 
 /**
  * Historial de compras. PENDIENTE DE BACK (F7/pagos): pedidos reales con importe, método, comprobante y factura.
  * Por ahora sale de la biblioteca de ejemplo de las cuentas de prueba (PLACEHOLDER-PROD).
  */
-export function Purchases() {
+export function Purchases({ catalog }: { catalog: Recetario[] }) {
   const { user } = useSession();
   const rows = (user ? (MY_RECETARIOS[user.email] ?? []) : []).flatMap((m) => {
-    const r = RECETARIOS.find((x) => x.slug === m.slug);
+    const r = catalog.find((x) => x.slug === m.slug);
     return r ? [{ ...m, r }] : [];
   });
 

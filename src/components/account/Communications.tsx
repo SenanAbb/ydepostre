@@ -1,9 +1,11 @@
 "use client";
 
+import { FormSkeleton } from "@/components/ui/Skeleton";
 import { useEffect, useId, useState } from "react";
 
 import { useNotice } from "@/components/ui/Notice";
 import { Switch } from "@/components/ui/Switch";
+import { sendJson } from "@/lib/api-client";
 
 type State = {
   marketing: boolean;
@@ -43,20 +45,18 @@ export function Communications() {
 
   async function toggle(next: boolean) {
     setSaving(true);
-    try {
-      const res = await fetch("/api/account/communications", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ marketing: next }) });
-      if (!res.ok) throw new Error();
+    const res = await sendJson("/api/account/communications", { marketing: next }, "PUT");
+    if (res.ok) {
       await load();
       notify({ message: next ? "¡Genial! Te avisaremos de las novedades." : "Listo, no recibirás más novedades." });
-    } catch {
+    } else {
       notify({ message: "No hemos podido guardar el cambio. Inténtalo de nuevo." });
-    } finally {
-      setSaving(false);
     }
+    setSaving(false);
   }
 
   if (error) return <p role="alert" className="text-magenta">No hemos podido cargar tus preferencias. Recarga la página.</p>;
-  if (!state) return <div aria-hidden="true" className="min-h-40" />;
+  if (!state) return <FormSkeleton fields={1} label="Cargando tus preferencias…" />;
 
   return (
     <div className="grid gap-6">

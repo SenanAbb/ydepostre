@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { useSession } from "@/components/auth/SessionProvider";
 import { NAV_ICONS } from "@/components/layout/navigation";
@@ -25,6 +25,7 @@ export function SectionSidebar({
   sections,
   extra,
   danger,
+  badges,
 }: {
   label: string;
   sections: readonly Section[];
@@ -32,20 +33,59 @@ export function SectionSidebar({
   extra?: ReactNode;
   /** Sección destructiva: la última, en rojo y tras un separador. */
   danger?: Section;
+  /** Aviso numérico por sección (clave = href); con 0 no se pinta. */
+  badges?: Record<string, number>;
 }) {
   const root = sections[0].href;
   const pathname = usePathname();
   const { user, signOut } = useSession();
   const list = useRef<HTMLDivElement>(null);
+  const pill = useRef<HTMLSpanElement>(null);
+  const first = useRef(false); // true tras la primera colocación
 
-  // En móvil la sección activa puede quedar fuera de la fila desplazable: se centra al entrar y al cambiar.
+  // Al hacer clic el indicador viaja al destino sin esperar a que la página cargue (con red lenta la ruta tarda en cambiar).
+  // `from` descarta el clic en cuanto la ruta cambia o se abandona.
+  const [clicked, setClicked] = useState<{ href: string; from: string } | null>(null);
+  // El layout se conserva al salir y volver al panel: el clic pendiente se olvida en cuanto la ruta cambia (si no, al volver a la
+  // misma ruta de origen el menú marcaría una sección y el contenido enseñaría otra).
+  const [seenPath, setSeenPath] = useState(pathname);
+  if (seenPath !== pathname) {
+    setSeenPath(pathname);
+    setClicked(null);
+  }
+  const currentHref = sections.find((s) => isCurrent(pathname, s.href, root))?.href;
+  const target = clicked && clicked.from === pathname ? clicked.href : currentHref;
+
+  // El indicador se coloca a mano (sin estado) para que la transición CSS lo deslice; la primera vez sin animar.
   useEffect(() => {
-    list.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, [pathname]);
+    const place = (animate: boolean) => {
+      const box = list.current;
+      const el = pill.current;
+      const item = box?.querySelector<HTMLElement>(`[data-section="${target}"]`);
+      if (!box || !el) return;
+      if (!item) {
+        el.style.opacity = "0";
+        return;
+      }
+      el.style.transition = animate ? "" : "none";
+      el.style.opacity = "1";
+      el.style.width = `${item.offsetWidth}px`;
+      el.style.height = `${item.offsetHeight}px`;
+      el.style.transform = `translate(${item.offsetLeft}px, ${item.offsetTop}px)`;
+      // En móvil el destino puede quedar fuera de la fila desplazable: se acerca con desplazamiento suave.
+      item.scrollIntoView({ inline: "center", block: "nearest", behavior: animate ? "smooth" : "instant" });
+    };
+    place(first.current);
+    first.current = true;
+    const onResize = () => place(false);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [target]);
 
   return (
     <nav aria-label={label} className="sticky top-[calc(var(--header-h)+0.5rem)] z-20 self-start lg:top-[calc(var(--header-h)+1.5rem)]">
-      <div ref={list} className="card -mx-1 flex gap-1 overflow-x-auto p-1.5 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible lg:p-3 [&::-webkit-scrollbar]:hidden">
+      <div ref={list} className="card relative -mx-1 flex gap-1 overflow-x-auto p-1.5 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:overflow-visible lg:p-3 [&::-webkit-scrollbar]:hidden">
+        <span ref={pill} aria-hidden="true" className="sidebar-pill pointer-events-none absolute left-0 top-0 rounded-full bg-cobalt opacity-0" />
         {user ? (
           <div className="hidden items-center gap-3 px-3 pb-3 pt-2 lg:flex">
             <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-cobalt text-lg font-bold text-crema-50">
@@ -60,16 +100,24 @@ export function SectionSidebar({
 
         {sections.map((s) => {
           const Icon = NAV_ICONS[s.icon];
-          const current = isCurrent(pathname, s.href, root);
+          const current = s.href === target;
           return (
             <Link
               key={s.href}
               href={s.href}
-              aria-current={current ? "page" : undefined}
-              className={cn(sidebarItem, current ? "bg-cobalt text-crema-50" : "text-cobalt [@media(hover:hover)]:hover:bg-cobalt/8")}
+              data-section={s.href}
+              aria-current={s.href === currentHref ? "page" : undefined}
+              onClick={() => setClicked({ href: s.href, from: pathname })}
+              className={cn(sidebarItem, "relative", current ? "text-crema-50" : "text-cobalt [@media(hover:hover)]:hover:bg-cobalt/8")}
             >
               <Icon className="size-5 shrink-0" />
               {s.label}
+              {badges?.[s.href] ? (
+                <span className={cn("ml-auto grid min-w-6 place-items-center rounded-full px-1.5 text-xs font-bold leading-6", current ? "bg-crema-50 text-cobalt" : "bg-magenta text-white")}>
+                  <span className="sr-only">Pendientes: </span>
+                  {badges[s.href]}
+                </span>
+              ) : null}
             </Link>
           );
         })}

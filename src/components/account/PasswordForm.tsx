@@ -6,7 +6,9 @@ import { PasswordRules } from "@/components/auth/PasswordRules";
 import { Button } from "@/components/ui/Button";
 import { PasswordField } from "@/components/ui/Field";
 import { useNotice } from "@/components/ui/Notice";
-import { MSG, isPasswordTooLong, isPasswordValid } from "@/lib/validation";
+import { MSG, isPasswordAcceptable } from "@/lib/validation";
+import { FormError } from "@/components/ui/FormError";
+import { sendJson } from "@/lib/api-client";
 
 type Errors = { current?: string; next?: string; confirm?: string };
 
@@ -25,28 +27,22 @@ export function PasswordForm() {
     const current = String(data.get("current") ?? "");
     const found: Errors = {};
     if (!current) found.current = MSG.passwordRequired;
-    if (!isPasswordValid(next) || isPasswordTooLong(next)) found.next = MSG.passwordWeak;
+    if (!isPasswordAcceptable(next)) found.next = MSG.passwordWeak;
     if (next !== String(data.get("confirm") ?? "")) found.confirm = MSG.passwordMismatch;
     setErrors(found);
     if (Object.keys(found).length) return;
 
     setFormError(null);
     setSaving(true);
-    try {
-      const res = await fetch("/api/account/password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ current, next }) });
-      const body = (await res.json()) as { message?: string };
-      if (!res.ok) {
-        setFormError(body.message ?? "No hemos podido cambiar la contraseña.");
-        return;
-      }
+    const res = await sendJson("/api/account/password", { current, next });
+    if (res.ok) {
       form.reset();
       setNext("");
       notify({ message: "Contraseña cambiada. Cerramos tus otras sesiones." });
-    } catch {
-      setFormError("No hemos podido conectar. Inténtalo de nuevo en un momento.");
-    } finally {
-      setSaving(false);
+    } else {
+      setFormError(res.data.message ?? "No hemos podido cambiar la contraseña.");
     }
+    setSaving(false);
   }
 
   return (
@@ -58,11 +54,7 @@ export function PasswordForm() {
       <Button type="submit" variant="primary" size="lg" className="mt-2" disabled={saving} aria-disabled={saving}>
         {saving ? "Guardando…" : "Cambiar contraseña"}
       </Button>
-      {formError ? (
-        <p role="alert" className="text-center text-[0.95rem] font-semibold text-magenta">
-          {formError}
-        </p>
-      ) : null}
+      <FormError message={formError} />
     </form>
   );
 }
