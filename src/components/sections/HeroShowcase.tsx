@@ -43,6 +43,9 @@ function Book({ r, f }: { r: Recetario; f: (typeof FAN)[number] }) {
           fill
           priority
           placeholder="blur"
+          /* Las portadas van giradas y se remuestrean: se sirve el WebP original de 640 px (ya optimizado por el pipeline)
+             en vez de versiones recomprimidas de 256–384 px, que se veían blandas en pantallas de 1× y 2×. */
+          unoptimized
           sizes="(min-width: 1024px) 14rem, 10rem"
           className="hero-cover"
         />

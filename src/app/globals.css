@@ -632,10 +632,19 @@
 }
 /* Reparto de cartas: llegan una tras otra desde un mazo. Usa las propiedades individuales (translate/rotate/scale)
    para no pisar la inclinación final (transform). */
+/* En móvil las portadas son pequeñas: el desenfoque de llegada se reduce (--blur-k) para que no parezca imagen borrosa. */
+.hero-stage {
+  --blur-k: 0.3;
+}
+@media (min-width: 1024px) {
+  .hero-stage {
+    --blur-k: 1;
+  }
+}
 @keyframes book-deal {
   from {
     opacity: 0;
-    filter: blur(5px);
+    filter: blur(calc(5px * var(--blur-k, 1)));
     translate: var(--fx) var(--fy);
     rotate: var(--fr);
     scale: var(--fs);
@@ -643,7 +652,7 @@
   /* En vuelo: ligeramente translúcida y desenfocada; se enfoca y se solidifica al asentarse */
   45% {
     opacity: var(--fo);
-    filter: blur(2px);
+    filter: blur(calc(2px * var(--blur-k, 1)));
   }
   to {
     opacity: 1;
