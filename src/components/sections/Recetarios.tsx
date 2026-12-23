@@ -10,7 +10,7 @@ import { Stars } from "@/components/ui/Stars";
 import { PAYMENT_METHODS, RECETARIOS, type Recetario } from "@/lib/content";
 import { fmtRating } from "@/lib/format";
 
-/** Tarjeta de recetario (reutilizable en catálogo, preview y admin). Toda la tarjeta es clicable. */
+/** Tarjeta de recetario (reutilizable en catálogo, preview y admin). Solo el botón es un enlace (el resto no es clicable ni cambia el cursor). */
 export function RecetarioCard({ r, index = 0 }: { r: Recetario; index?: number }) {
   return (
     <Reveal as="article" index={index} className="card card-lift relative flex h-full flex-col overflow-hidden">
@@ -47,7 +47,7 @@ export function RecetarioCard({ r, index = 0 }: { r: Recetario; index?: number }
             href={`/recetarios/${r.slug}`}
             variant="sell"
             aria-label={`Ver recetario ${r.title}`}
-            className="grow after:absolute after:inset-0 sm:grow-0"
+            className="grow sm:grow-0"
           >
             Ver recetario
           </ButtonLink>
@@ -64,6 +64,7 @@ export function Recetarios() {
       surface="rosa"
       from="crema"
       labelledBy="recetarios-title"
+      scatter={{ tone: "magenta", count: 4, spacing: 28, seed: 11, aspect: 1.2 }}
       floaties={
         <>
           <Shape kind="rosca" style={{ top: "9%", right: "4%", width: "92px", color: "var(--color-cobalt)" }} dur={11} />

@@ -14,11 +14,10 @@ export function Resenas() {
       id="resenas"
       surface="celeste"
       labelledBy="resenas-title"
-      className="pt-[calc(var(--section-y)+1rem)]"
+      scatter={{ tone: "cobalt", count: 5, spacing: 26, seed: 21, aspect: 1.5 }}
       floaties={
         <>
           <Shape kind="heart" style={{ top: "10%", left: "4%", width: "70px", color: "var(--color-cobalt)" }} dur={10} />
-          <Shape kind="elem" style={{ bottom: "6%", right: "3%", width: "104px", color: "var(--color-magenta)" }} dur={13} delay={-5} />
         </>
       }
     >

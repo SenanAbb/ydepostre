@@ -11,7 +11,7 @@ export function ComoFunciona() {
       surface="cobalt"
       drip
       labelledBy="como-title"
-      className="pt-[calc(var(--section-y)+1rem)]"
+      scatter={{ tone: "light", count: 5, spacing: 26, seed: 9, aspect: 1.4 }}
       floaties={
         <>
           <Shape kind="elem" style={{ top: "12%", left: "3%", width: "100px", color: "var(--color-celeste)" }} dur={12} />

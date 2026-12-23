@@ -9,7 +9,8 @@ export function Newsletter() {
       id="news"
       surface="cobalt"
       labelledBy="news-title"
-      className="pb-2 pt-[calc(var(--section-y)+1rem)]"
+      className="pb-2"
+      scatter={{ tone: "light", count: 4, spacing: 28, seed: 29, aspect: 1.8 }}
       floaties={
         <>
           <Shape kind="elem" style={{ top: "14%", left: "5%", width: "96px", color: "var(--color-celeste)" }} dur={12} />

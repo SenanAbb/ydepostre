@@ -37,6 +37,17 @@ export const NAV = [
   { id: "news", label: "Novedades" },
 ] as const;
 
+/**
+ * Navegación con sesión iniciada (la de la landing, NAV, usa anclas y solo se ve sin sesión).
+ * `top`: aparece en la cabecera de escritorio. `short`: etiqueta de la barra inferior móvil.
+ */
+export const ACCOUNT_NAV = [
+  { href: "/", label: "Inicio", short: "Inicio", icon: "home", top: false },
+  { href: "/recetarios", label: "Catálogo", short: "Catálogo", icon: "book", top: true },
+  { href: "/mis-recetarios", label: "Mis recetarios", short: "Mis recetarios", icon: "file", top: true },
+  { href: "/mi-perfil", label: "Mi perfil", short: "Perfil", icon: "user", top: false },
+] as const;
+
 export const heroImage = { src: hero, alt: "Bizcocho de piña invertido con una cereza, sobre fondo azul" };
 
 /** PLACEHOLDER-PROD: cifras inventadas, confirmar con la clienta. */
@@ -201,8 +212,24 @@ export const FOOTER_COLS = [
   {
     title: "Mi cuenta",
     links: [
-      { href: "/login", label: "Entrar" },
+      { auth: "login", label: "Entrar" },
+      { auth: "register", label: "Crear cuenta" },
       { href: "/mis-recetarios", label: "Mis recetarios" },
     ],
   },
 ] as const;
+
+/** Estado de un recetario del usuario: el PDF y su compra en un solo sitio. */
+export type OwnedStatus =
+  | { kind: "ready"; via: string }
+  | { kind: "verifying"; via: string };
+
+/** PLACEHOLDER-PROD / PENDIENTE DE BACK: bibliotecas de ejemplo por id de usuario de prueba (ver lib/fake-auth.ts). */
+export const MY_RECETARIOS: Record<string, { slug: string; date: string; status: OwnedStatus }[]> = {
+  "demo-1": [
+    { slug: "clasicos-de-la-abuela", date: "12 nov 2026", status: { kind: "ready", via: "Tarjeta" } },
+    { slug: "roscas-y-horneados", date: "21 dic 2026", status: { kind: "verifying", via: "Pago Móvil" } },
+    { slug: "pie-de-limon-y-tartas", date: "2 dic 2026", status: { kind: "ready", via: "Activado por la tienda" } },
+  ],
+  "demo-2": [],
+};

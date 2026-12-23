@@ -13,6 +13,7 @@ export function SobreMi() {
       from="celeste"
       drip
       labelledBy="historia-title"
+      scatter={{ tone: "rosa", count: 5, spacing: 26, seed: 17, aspect: 1.4 }}
       floaties={<Shape kind="elem" style={{ top: "8%", right: "4%", width: "104px", color: "var(--color-rosa)" }} dur={12} />}
     >
       <div className="grid items-center gap-8 md:grid-cols-2 md:gap-12 lg:gap-16">

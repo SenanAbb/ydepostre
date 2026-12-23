@@ -33,6 +33,7 @@ export function Hero() {
       id="inicio"
       surface="crema"
       className="pt-[calc(var(--header-h)+1rem)] pb-10 lg:pt-[calc(var(--header-h)+2.5rem)]"
+      scatter={{ tone: "rosa", count: 6, spacing: 24, seed: 3, aspect: 1.5 }}
       floaties={
         <>
           <Shape kind="whisk" style={{ top: "18%", left: "3%", width: "64px", color: "var(--color-gold)" }} dur={10} />

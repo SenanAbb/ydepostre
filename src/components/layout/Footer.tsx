@@ -3,10 +3,13 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import logo from "@/assets/brand/logotipo-horizontal.svg";
+import { AuthTrigger } from "@/components/auth/AuthTrigger";
 import { InstagramIcon } from "@/components/ui/Icons";
 import { FOOTER_COLS, INSTAGRAM } from "@/lib/content";
 
 import { CopyrightYear } from "./CopyrightYear";
+
+const linkClass = "flex min-h-11 items-center text-[0.95rem] text-rosa-200 transition-colors hover:text-white";
 
 /** Pie de página. PLACEHOLDER-PROD: links definitivos y datos de contacto pendientes de la clienta. */
 export function Footer() {
@@ -37,13 +40,16 @@ export function Footer() {
               </h2>
               <ul>
                 {col.links.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      className="flex min-h-11 items-center text-[0.95rem] text-rosa-200 transition-colors hover:text-white"
-                    >
-                      {link.label}
-                    </Link>
+                  <li key={link.label}>
+                    {"auth" in link ? (
+                      <AuthTrigger view={link.auth} className={`${linkClass} w-full text-left`}>
+                        {link.label}
+                      </AuthTrigger>
+                    ) : (
+                      <Link href={link.href} className={linkClass}>
+                        {link.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

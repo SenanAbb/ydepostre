@@ -2,12 +2,19 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import logo from "@/assets/brand/logotipo-horizontal.svg";
-import { ButtonLink } from "@/components/ui/Button";
+import { useAuthModal } from "@/components/auth/AuthModal";
+import { useSession } from "@/components/auth/SessionProvider";
+import { Button } from "@/components/ui/Button";
 import { CloseIcon, MenuIcon } from "@/components/ui/Icons";
-import { NAV } from "@/lib/content";
+import { cn } from "@/lib/cn";
+import { ACCOUNT_NAV, NAV } from "@/lib/content";
+
+import { isActive } from "./navigation";
+import { UserMenu } from "./UserMenu";
 
 const NAV_IDS: readonly string[] = NAV.map((n) => n.id);
 
@@ -22,6 +29,9 @@ export function Header() {
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const { openAuth } = useAuthModal();
+  const { user, ready } = useSession();
+  const pathname = usePathname();
 
   useEffect(() => {
     const sentinel = document.getElementById("top-sentinel");
@@ -50,6 +60,10 @@ export function Header() {
     setOpen(true);
   };
   const closeMenu = () => dialogRef.current?.close();
+  const openAuthFromMenu = (view: "login" | "register") => {
+    closeMenu();
+    openAuth(view);
+  };
 
   return (
     <header
@@ -64,37 +78,74 @@ export function Header() {
         </Link>
 
         <nav aria-label="Principal" className="hidden items-center gap-7 lg:flex">
-          {NAV.map((item) => (
-            <a
-              key={item.id}
-              href={`/#${item.id}`}
-              className="nav-link"
-              aria-current={active === item.id ? "true" : undefined}
-            >
-              {item.label}
-            </a>
-          ))}
+          {user
+            ? ACCOUNT_NAV.filter((item) => item.top).map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="nav-link"
+                  aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                >
+                  {item.label}
+                </Link>
+              ))
+            : NAV.map((item) => (
+                <a
+                  key={item.id}
+                  href={`/#${item.id}`}
+                  className="nav-link"
+                  aria-current={active === item.id ? "true" : undefined}
+                >
+                  {item.label}
+                </a>
+              ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <ButtonLink href="/login" variant="ghost" className="min-h-11 px-5 py-2 text-[0.95rem]">
-            Entrar
-          </ButtonLink>
-          <ButtonLink href="/#recetarios" variant="sell" className="min-h-11 px-5 py-2 text-[0.95rem]">
-            Ver recetarios
-          </ButtonLink>
+        <div className={cn("hidden items-center gap-3 lg:flex", !ready && "invisible")}>
+          {user ? (
+            <UserMenu />
+          ) : (
+            <>
+              <Button variant="ghost" className="min-h-11 px-5 py-2 text-[0.95rem]" onClick={() => openAuth("login")}>
+                Entrar
+              </Button>
+              <Button variant="sell" className="min-h-11 px-5 py-2 text-[0.95rem]" onClick={() => openAuth("register")}>
+                Crear cuenta
+              </Button>
+            </>
+          )}
         </div>
 
-        <button
-          type="button"
-          onClick={openMenu}
-          aria-label="Abrir menú"
-          aria-expanded={open}
-          aria-controls="menu-movil"
-          className="grid size-11 place-items-center rounded-full text-cobalt transition-colors active:bg-cobalt/10 lg:hidden"
-        >
-          <MenuIcon className="size-7" />
-        </button>
+        {/* Móvil/tablet. Con sesión: avatar (la navegación va en la barra inferior). Sin sesión: "Entrar" siempre a la vista + menú */}
+        <div className={cn("flex items-center gap-1 lg:hidden", !ready && "invisible")}>
+          {user ? (
+            <Link
+              href="/mi-perfil"
+              aria-label="Mi perfil"
+              className="grid size-11 place-items-center"
+            >
+              <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-cobalt text-[0.95rem] font-bold text-crema-50">
+                {user.name.charAt(0).toUpperCase()}
+              </span>
+            </Link>
+          ) : (
+            <>
+              <Button variant="primary" className="min-h-11 px-5 py-2 text-[0.95rem]" onClick={() => openAuth("login")}>
+                Entrar
+              </Button>
+              <button
+                type="button"
+                onClick={openMenu}
+                aria-label="Abrir menú"
+                aria-expanded={open}
+                aria-controls="menu-movil"
+                className="grid size-11 place-items-center rounded-full text-cobalt transition-colors active:bg-cobalt/10"
+              >
+                <MenuIcon className="size-7" />
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       <dialog
@@ -134,12 +185,12 @@ export function Header() {
           </nav>
 
           <div className="menu-item grid gap-3" style={{ "--i": NAV.length } as React.CSSProperties}>
-            <ButtonLink href="/#recetarios" variant="sell" size="lg" onClick={closeMenu}>
-              Ver recetarios
-            </ButtonLink>
-            <ButtonLink href="/login" variant="ghost" size="lg">
+            <Button variant="sell" size="lg" onClick={() => openAuthFromMenu("register")}>
+              Crear cuenta
+            </Button>
+            <Button variant="ghost" size="lg" onClick={() => openAuthFromMenu("login")}>
               Entrar
-            </ButtonLink>
+            </Button>
           </div>
         </div>
       </dialog>

@@ -5,11 +5,10 @@ import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/Icons";
 import { cn } from "@/lib/cn";
+import { EMAIL_RE, MSG } from "@/lib/validation";
 
 type Status = "idle" | "sending" | "done";
 type Errors = { email?: string; consent?: string };
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Formulario de newsletter (solo front).
@@ -27,7 +26,7 @@ export function NewsletterForm() {
     const data = new FormData(e.currentTarget);
     const email = String(data.get("email") ?? "").trim();
     const next: Errors = {};
-    if (!EMAIL_RE.test(email)) next.email = "Escribe un correo válido, por ejemplo tu@correo.com.";
+    if (!EMAIL_RE.test(email)) next.email = MSG.email;
     if (!data.get("consent")) next.consent = "Marca la casilla para poder avisarte.";
     setErrors(next);
     if (Object.keys(next).length) return;

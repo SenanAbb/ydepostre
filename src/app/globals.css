@@ -58,11 +58,23 @@
 :root {
   --gutter: clamp(1.25rem, 4vw, 1.75rem);
   --header-h: 4rem;
-  --section-y: clamp(2.5rem, 1.6rem + 3vw, 4.5rem);
+  --section-y: clamp(4.5rem, 3.4rem + 2.4vw, 5.5rem);
+  --gfx-k: 0.8; /* escala del goteo (uniforme: nunca deforma) */
   --blend: clamp(4rem, 2.5rem + 5vw, 7rem); /* altura de la fusión entre fondos */
   --dur-fast: 180ms;
   --dur-base: 260ms;
   --dur-slow: 700ms;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gfx-k: 0.95;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --gfx-k: 1.1;
+  }
 }
 
 /* ==========================================================================
@@ -330,8 +342,8 @@
         transform var(--dur-base) var(--ease-brand),
         box-shadow var(--dur-base) var(--ease-brand);
     }
+    /* Solo cambia la sombra: mover la tarjeta bajo el cursor hacía que parpadease el hover en el borde */
     .card-lift:hover {
-      transform: translateY(-6px);
       box-shadow: var(--shadow-lift);
     }
   }
@@ -386,17 +398,58 @@
   left: 0;
   right: 0;
   top: calc(100% - 3px); /* solape de 3 px: elimina la costura entre secciones */
-  height: clamp(3rem, 1.6rem + 5.5vw, 6rem);
+  height: calc(120px * var(--gfx-k)); /* margen para que la animación ooze (x1,16) no corte las gotas */
   z-index: 5;
+  overflow: hidden;
   line-height: 0;
   pointer-events: none;
   color: var(--surface-bg);
 }
-.drip svg {
-  width: 100%;
-  height: 100%;
+.drip-band {
+  height: calc(38px * var(--gfx-k));
+  background: currentColor;
+}
+.drip-row {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  transform: translateX(-50%);
+}
+.drip-tile {
+  flex: none;
+  width: calc(640px * var(--gfx-k));
+  height: calc(120px * var(--gfx-k));
   fill: currentColor;
-  overflow: visible;
+}
+
+/* Decoración dispersa de utensilios (ver Scatter.tsx): capas tono sobre tono detrás del contenido */
+.scatter {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: inline-size;
+  pointer-events: none;
+  z-index: 0;
+}
+.scatter[data-tone="rosa"] {
+  color: color-mix(in srgb, var(--color-rosa) 40%, transparent);
+}
+.scatter[data-tone="magenta"] {
+  color: rgb(202 32 77 / 0.06);
+}
+.scatter[data-tone="light"] {
+  color: rgb(255 255 255 / 0.07);
+}
+.scatter[data-tone="cobalt"] {
+  color: rgb(46 65 181 / 0.07);
+}
+.scatter-item {
+  position: absolute;
+  background: currentColor;
+  -webkit-mask: var(--m) center / contain no-repeat;
+  mask: var(--m) center / contain no-repeat;
 }
 
 /* ==========================================================================
@@ -612,7 +665,7 @@
   transform-origin: left;
   transition: transform var(--dur-base) var(--ease-brand);
 }
-.nav-link[aria-current="true"]::after {
+.nav-link[aria-current]::after {
   transform: scaleX(1);
 }
 @media (hover: hover) {
@@ -670,8 +723,93 @@
     transform: translateY(10px);
   }
 }
-html:has(.mobile-menu[open]) {
+html:has(dialog[open]) {
   overflow: hidden;
+}
+
+/* Modal reutilizable (<dialog>): tarjeta centrada en escritorio, hoja desde abajo en móvil */
+.modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(calc(100% - 2rem), 28rem);
+  max-width: none;
+  height: fit-content;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  overflow: visible;
+  opacity: 0;
+  transform: translateY(14px) scale(0.98);
+  transition:
+    opacity var(--dur-base) var(--ease-soft),
+    transform var(--dur-base) var(--ease-soft),
+    display var(--dur-base) allow-discrete,
+    overlay var(--dur-base) allow-discrete;
+}
+.modal[open] {
+  opacity: 1;
+  transform: none;
+}
+@starting-style {
+  .modal[open] {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+}
+.modal::backdrop {
+  background: rgb(22 33 99 / 0.5);
+  backdrop-filter: blur(5px);
+  opacity: 0;
+  transition:
+    opacity var(--dur-base) var(--ease-move),
+    display var(--dur-base) allow-discrete,
+    overlay var(--dur-base) allow-discrete;
+}
+.modal[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  .modal[open]::backdrop {
+    opacity: 0;
+  }
+}
+.modal-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: min(92dvh, 48rem);
+  overflow: hidden;
+  background: var(--color-crema-50);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lift);
+}
+/* El contenido hace scroll dentro del modal (la X queda fija) en pantallas bajas o con teclado abierto */
+.modal-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2rem 1.5rem 1.75rem;
+}
+@media (max-width: 639px) {
+  .modal {
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    transform: translateY(48px);
+  }
+  @starting-style {
+    .modal[open] {
+      transform: translateY(48px);
+    }
+  }
+  .modal-card {
+    border-radius: 1.75rem 1.75rem 0 0;
+  }
+  .modal-body {
+    padding-bottom: calc(1.75rem + env(safe-area-inset-bottom));
+  }
 }
 
 /* ==========================================================================
@@ -686,15 +824,20 @@ body[data-env="dev"] [data-placeholder] {
    View Transitions entre páginas (React <ViewTransition>)
    Cabecera aislada (no se anima con la página) + fundido entre rutas.
    ========================================================================== */
-::view-transition-group(site-header) {
+::view-transition-group(site-header),
+::view-transition-group(tabbar) {
   animation: none;
   z-index: 100;
 }
-/* Cabecera con backdrop-filter: ocultar la instantánea vieja evita el parpadeo */
-::view-transition-old(site-header) {
+/* Cabecera y barra inferior son semitransparentes (backdrop-filter): fundir la instantánea vieja con la nueva
+   las hace "desaparecer" a mitad de transición. Se oculta la vieja y la nueva se muestra viva (el indicador
+   rosa de la barra sigue deslizándose). */
+::view-transition-old(site-header),
+::view-transition-old(tabbar) {
   display: none;
 }
-::view-transition-new(site-header) {
+::view-transition-new(site-header),
+::view-transition-new(tabbar) {
   animation: none;
 }
 
@@ -736,8 +879,13 @@ body[data-env="dev"] [data-placeholder] {
   .xfade-slide[data-active] {
     transition-duration: 0.2s, 0s;
   }
+  .tabbar-pill,
+  .tabbar-icon {
+    transition-duration: 0.01ms;
+  }
   .mobile-menu,
-  .mobile-menu .menu-item {
+  .mobile-menu .menu-item,
+  .modal {
     transform: none;
     transition-duration: 0.01ms;
     transition-delay: 0s;
@@ -761,4 +909,108 @@ body[data-env="dev"] [data-placeholder] {
   28% { transform: translateY(0); opacity: 1; }
   72% { transform: translateY(6px); opacity: 1; }
   100% { transform: translateY(14px); opacity: 0; }
+}
+
+/* Bienvenida tras iniciar sesión: aviso + confeti de marca (arranca cuando el modal ya se ha cerrado) */
+.welcome-pill {
+  opacity: 0;
+  animation: welcome-pill 4.4s var(--ease-soft) 0.35s forwards;
+}
+@keyframes welcome-pill {
+  0% { opacity: 0; transform: translateY(-14px) scale(0.96); }
+  9% { opacity: 1; transform: none; }
+  86% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-6px); }
+}
+.confetti {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .confetti {
+    display: block;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 0.6rem;
+    height: 0.9rem;
+    border-radius: 0.2rem;
+    background: var(--c);
+    opacity: 0;
+    animation: confetti-burst 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) calc(0.45s + var(--d)) forwards;
+  }
+}
+@keyframes confetti-burst {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(0) scale(0.6); }
+  35% { opacity: 1; transform: translate(calc(-50% + var(--x) * 0.7), calc(-50% + var(--up))) rotate(calc(var(--r) * 0.5)) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + 22rem)) rotate(var(--r)) scale(1); }
+}
+
+/* Barra inferior: píldora flotante minimalista. Un indicador rosa se desliza hasta la pestaña activa. */
+.tabbar {
+  position: fixed;
+  inset-inline: 0.75rem;
+  bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  z-index: 40;
+  max-width: 26rem;
+  margin-inline: auto;
+  border-radius: 999px;
+  background: var(--color-crema-50); /* opaca: con transparencia/blur se veía el contenido de detrás como un artefacto */
+  box-shadow:
+    0 0 0 1px rgb(38 42 58 / 0.06),
+    0 14px 32px -12px rgb(46 65 181 / 0.45);
+}
+.tabbar-list {
+  position: relative;
+  display: flex;
+  padding: 0.375rem;
+}
+.tabbar-pill {
+  position: absolute;
+  top: 0.375rem;
+  bottom: 0.375rem;
+  left: 0.375rem;
+  width: calc((100% - 0.75rem) / var(--n));
+  border-radius: 999px;
+  background: var(--color-rosa-200);
+  opacity: 0;
+  transform: translateX(calc(var(--idx) * 100%));
+  transition:
+    transform 0.5s cubic-bezier(0.32, 1.25, 0.5, 1),
+    opacity 0.2s var(--ease-move);
+}
+.tabbar-pill[data-visible] {
+  opacity: 1;
+}
+.tabbar-item {
+  position: relative;
+  display: flex;
+  min-height: 3.5rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  padding: 0.25rem 0.1rem;
+  color: var(--color-ink-soft);
+  transition: color 0.3s var(--ease-move);
+  -webkit-tap-highlight-color: transparent;
+}
+.tabbar-icon {
+  display: grid;
+  place-items: center;
+  transition: transform 0.5s cubic-bezier(0.32, 1.25, 0.5, 1);
+}
+.tabbar-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+}
+.tabbar-item[aria-current] {
+  color: var(--color-cobalt);
+}
+.tabbar-item[aria-current] .tabbar-icon {
+  transform: scale(1.15);
+}
+.tabbar-item:active .tabbar-icon {
+  transform: scale(0.88);
 }

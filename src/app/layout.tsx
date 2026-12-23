@@ -2,6 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Montserrat_Alternates } from "next/font/google";
 import localFont from "next/font/local";
 
+import { WelcomeBurst } from "@/components/auth/WelcomeBurst";
+import { AuthModalProvider } from "@/components/auth/AuthModal";
+import { SessionProvider } from "@/components/auth/SessionProvider";
+import { BottomNav } from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 
@@ -58,9 +62,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         {/* Centinela para saber si la página ha hecho scroll (la cabecera lo observa) */}
         <div id="top-sentinel" aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-10 w-px" />
-        <Header />
-        {children}
-        <Footer />
+        <SessionProvider>
+          <AuthModalProvider>
+            <Header />
+            {children}
+            <Footer />
+            <BottomNav />
+            <WelcomeBurst />
+          </AuthModalProvider>
+        </SessionProvider>
       </body>
     </html>
   );

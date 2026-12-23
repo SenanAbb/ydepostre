@@ -1,10 +1,11 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 
 import { InView } from "@/components/motion/InView";
 import { cn } from "@/lib/cn";
 import { surfaceVar, type Surface } from "@/lib/surfaces";
 
 import { Drip } from "./Drip";
+import { Scatter } from "./Scatter";
 
 type Props = {
   id?: string;
@@ -13,6 +14,8 @@ type Props = {
   from?: Surface;
   /** Goteo de marca sobre la sección siguiente (para contrastes fuertes donde el degradado quedaría turbio). */
   drip?: boolean;
+  /** Utensilios de marca dispersos por capas (ver Scatter): tono y dispersión por sección. */
+  scatter?: ComponentProps<typeof Scatter>;
   /** Formas flotantes decorativas (<Shape />). */
   floaties?: ReactNode;
   labelledBy?: string;
@@ -26,6 +29,7 @@ export function Section({
   surface,
   from,
   drip,
+  scatter,
   floaties,
   labelledBy,
   className,
@@ -42,6 +46,7 @@ export function Section({
       style={from ? ({ "--from": surfaceVar[from] } as CSSProperties) : undefined}
       className={cn("relative py-(--section-y)", className)}
     >
+      {scatter ? <Scatter {...scatter} /> : null}
       {floaties ? (
         <div className="floaties" aria-hidden="true">
           {floaties}

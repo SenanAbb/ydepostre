@@ -16,6 +16,7 @@ export function Galeria() {
       from="rosa"
       drip
       labelledBy="postres-title"
+      scatter={{ tone: "rosa", count: 5, spacing: 26, seed: 5, aspect: 1.1 }}
       floaties={<Shape kind="cake" style={{ top: "6%", left: "3%", width: "80px", color: "var(--color-cobalt)" }} dur={12} />}
     >
       <SectionHead

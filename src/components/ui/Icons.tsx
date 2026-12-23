@@ -114,3 +114,34 @@ export function InstagramIcon(p: P) {
     </svg>
   );
 }
+export function HomeIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" />
+    </svg>
+  );
+}
+export function BookIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <path d="M5 4h9a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z" />
+      <path d="M5 16a4 4 0 0 1 4-4h9" />
+    </svg>
+  );
+}
+export function FileIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <path d="M7 3h7l4 4v14H7z" />
+      <path d="M14 3v4h4M10 13h5M10 17h5" />
+    </svg>
+  );
+}
+export function UserIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </svg>
+  );
+}
