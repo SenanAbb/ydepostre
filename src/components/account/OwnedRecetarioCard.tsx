@@ -19,12 +19,13 @@ export function OwnedRecetarioCard({ r, date, status }: { r: Recetario; date: st
   const ready = status.kind === "ready";
 
   return (
-    <article className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5">
-      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden rounded-2xl bg-rosa-200 sm:aspect-square sm:w-28">
-        <Image src={r.cover} alt="" fill sizes="(min-width: 640px) 7rem, 90vw" className="object-cover object-top" />
+    <article className="card flex flex-wrap items-center gap-4 p-4 sm:gap-5 sm:p-5">
+      {/* Sello redondo con la ilustración del postre (la portada del PDF, recortada a una miniatura, no se distingue). */}
+      <div className="relative mx-auto size-28 shrink-0 overflow-hidden sm:mx-0 rounded-full bg-rosa-200 ring-4 ring-rosa-200">
+        <Image src={r.illustration} alt="" fill sizes="7rem" className="object-cover" />
       </div>
 
-      <div className="min-w-0 flex-1">
+      <div className="min-w-[12rem] flex-1">
         <h3 className="text-h3">{r.title}</h3>
         <p className="mt-1 text-sm text-ink-soft">
           {status.via} · {date}
@@ -38,7 +39,7 @@ export function OwnedRecetarioCard({ r, date, status }: { r: Recetario; date: st
         ) : null}
       </div>
 
-      <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto">
+      <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[16rem]">
         {ready ? <DownloadButton r={r} size="md" /> : null}
         <ButtonLink href={`/recetarios/${r.slug}`} variant="ghost">
           Ver contenido

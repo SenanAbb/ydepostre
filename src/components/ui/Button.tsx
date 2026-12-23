@@ -3,7 +3,7 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "reac
 
 import { cn } from "@/lib/cn";
 
-type Variant = "sell" | "primary" | "ghost";
+type Variant = "sell" | "primary" | "ghost" | "danger";
 type Size = "md" | "lg";
 
 function classes(variant: Variant, size: Size, className?: string) {
@@ -12,6 +12,7 @@ function classes(variant: Variant, size: Size, className?: string) {
     variant === "sell" && "btn-sell",
     variant === "primary" && "btn-primary",
     variant === "ghost" && "btn-ghost",
+    variant === "danger" && "btn-danger",
     size === "lg" && "btn-lg",
     className,
   );

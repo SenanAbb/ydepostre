@@ -330,6 +330,12 @@
     --btn-fg: var(--surface-heading, var(--color-cobalt));
     --btn-bd: currentColor;
   }
+  /* Acción destructiva: contorno magenta; al pasar el ratón se rellena (texto blanco, legible). */
+  .btn-danger {
+    --btn-bg: transparent;
+    --btn-fg: var(--color-magenta);
+    --btn-bd: var(--color-magenta);
+  }
   @media (hover: hover) {
     .btn:hover {
       transform: translateY(-2px);
@@ -345,6 +351,10 @@
     .btn-primary:hover {
       --btn-bg: var(--color-cobalt-700);
       --btn-bd: var(--color-cobalt-700);
+    }
+    .btn-danger:hover {
+      --btn-bg: var(--color-magenta);
+      --btn-fg: #fff;
     }
     .btn-ghost:hover {
       --btn-bg: var(--surface-heading, var(--color-cobalt));
@@ -1397,6 +1407,15 @@ body[data-env="dev"] [data-placeholder] {
 /* El texto magenta sobre fondo oscuro necesita un rosa más claro para legibilidad. */
 :root[data-theme="dark"] .text-magenta {
   color: #ff86a3;
+}
+:root[data-theme="dark"] .btn-danger {
+  --btn-fg: #ff86a3;
+  --btn-bd: #ff86a3;
+}
+:root[data-theme="dark"] .btn-danger:hover {
+  --btn-bg: var(--color-magenta);
+  --btn-fg: #fff;
+  --btn-bd: var(--color-magenta);
 }
 :root[data-theme="dark"] .scatter[data-tone="cobalt"] {
   color: rgb(174 187 255 / 0.07);

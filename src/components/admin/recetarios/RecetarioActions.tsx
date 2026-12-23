@@ -108,7 +108,7 @@ export function DeleteDraft({ id }: { id: string }) {
 
   return (
     <div className="grid justify-items-start gap-2">
-      <Button variant="ghost" className="text-magenta" onClick={() => setOpen(true)}>
+      <Button variant="danger" onClick={() => setOpen(true)}>
         Borrar este recetario
       </Button>
       <FormError message={error} />
@@ -125,7 +125,7 @@ function DiscardDraft({ r, onChanged }: { r: AdminRecetario; onChanged: () => vo
   const [open, setOpen] = useState(false);
   return (
     <div className="grid justify-items-start gap-2">
-      <Button variant="ghost" className="text-magenta" disabled={busy} onClick={() => setOpen(true)}>
+      <Button variant="danger" disabled={busy} onClick={() => setOpen(true)}>
         Descartar borrador
       </Button>
       <FormError message={error} />
@@ -168,7 +168,7 @@ function HardDelete({ r }: { r: AdminRecetario }) {
 
   return (
     <div className="grid justify-items-start gap-2">
-      <Button variant="ghost" className="text-magenta" onClick={() => setOpen(true)}>
+      <Button variant="danger" onClick={() => setOpen(true)}>
         Borrar definitivamente
       </Button>
       <ConfirmDialog
