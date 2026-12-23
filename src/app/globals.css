@@ -150,6 +150,25 @@
 }
 
 @layer base {
+  /* Tailwind 4 deja los botones con cursor por defecto: todo lo pulsable muestra la mano; lo deshabilitado, no. */
+  a[href],
+  button,
+  [role="button"],
+  [role="menuitem"],
+  [role="tab"],
+  summary,
+  label[for],
+  select,
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="submit"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"],
+  input:disabled {
+    cursor: not-allowed;
+  }
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: calc(var(--header-h) + 0.5rem);

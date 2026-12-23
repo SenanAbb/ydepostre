@@ -45,7 +45,27 @@ export const ACCOUNT_NAV = [
   { href: "/", label: "Inicio", short: "Inicio", icon: "home", top: false },
   { href: "/recetarios", label: "Catálogo", short: "Catálogo", icon: "book", top: true },
   { href: "/mis-recetarios", label: "Mis recetarios", short: "Mis recetarios", icon: "file", top: true },
-  { href: "/mi-perfil", label: "Mi perfil", short: "Perfil", icon: "user", top: false },
+  { href: "/mi-cuenta", label: "Mi cuenta", short: "Cuenta", icon: "user", top: false },
+] as const;
+
+/** Secciones de "Mi cuenta" (barra lateral en escritorio, pestañas en móvil). Una sola fuente para el menú y las páginas. */
+export const ACCOUNT_SECTIONS = [
+  { href: "/mi-cuenta", label: "Mi perfil", icon: "user" },
+  { href: "/mi-cuenta/compras", label: "Compras y pagos", icon: "card" },
+  { href: "/mi-cuenta/comunicaciones", label: "Comunicaciones", icon: "mail" },
+  { href: "/mi-cuenta/seguridad", label: "Seguridad", icon: "lock" },
+] as const;
+
+/** Acceso al panel de administración: se añade a la navegación con sesión solo para el personal (admin y superadmin). */
+export const ADMIN_NAV_ITEM = { href: "/admin", label: "Administración", short: "Admin", icon: "shield", top: true } as const;
+
+/** Acciones destructivas de la cuenta: van aparte, al final del menú y en rojo. */
+export const ACCOUNT_DANGER = { href: "/mi-cuenta/zona-de-peligro", label: "Zona de peligro", icon: "alert" } as const;
+
+/** Secciones del panel de administración. */
+export const ADMIN_SECTIONS = [
+  { href: "/admin", label: "Resumen", icon: "shield" },
+  { href: "/admin/solicitudes-eliminacion", label: "Solicitudes de eliminación", icon: "alert" },
 ] as const;
 
 /** PLACEHOLDER-PROD: cifras inventadas, confirmar con la clienta. */
@@ -278,12 +298,11 @@ export type OwnedStatus =
   | { kind: "ready"; via: string }
   | { kind: "verifying"; via: string };
 
-/** PLACEHOLDER-PROD / PENDIENTE DE BACK: bibliotecas de ejemplo por id de usuario de prueba (ver lib/fake-auth.ts). */
+/** PLACEHOLDER-PROD / PENDIENTE DE BACK: bibliotecas de ejemplo por CORREO de las cuentas de prueba (seeds de /db). El back real las leerá de pedidos/accesos. */
 export const MY_RECETARIOS: Record<string, { slug: string; date: string; status: OwnedStatus }[]> = {
-  "demo-1": [
+  "test@test.com": [
     { slug: "cheesecakes", date: "12 nov 2026", status: { kind: "ready", via: "Tarjeta" } },
     { slug: "quesillos", date: "21 dic 2026", status: { kind: "verifying", via: "Pago Móvil" } },
     { slug: "pan-de-jamon", date: "2 dic 2026", status: { kind: "ready", via: "Activado por la tienda" } },
   ],
-  "demo-2": [],
 };

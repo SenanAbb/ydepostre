@@ -12,7 +12,7 @@ import { OwnedRecetarioCard } from "./OwnedRecetarioCard";
 export function MyRecetarios() {
   const { user } = useSession();
   const owned = user
-    ? (MY_RECETARIOS[user.id] ?? []).flatMap((m) => {
+    ? (MY_RECETARIOS[user.email] ?? []).flatMap((m) => {
         const r = RECETARIOS.find((x) => x.slug === m.slug);
         return r ? [{ ...m, r }] : [];
       })

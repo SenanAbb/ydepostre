@@ -171,3 +171,35 @@ export function UserIcon(p: P) {
     </svg>
   );
 }
+export function MailIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="m4 8 8 6 8-6" />
+    </svg>
+  );
+}
+export function CardIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <rect x="3" y="5" width="18" height="14" rx="3" />
+      <path d="M3 10h18M7 15h4" />
+    </svg>
+  );
+}
+export function AlertIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <path d="M12 3 2.5 20h19z" />
+      <path d="M12 10v4.5M12 17.5v.01" />
+    </svg>
+  );
+}
+export function ShieldIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <path d="M12 3 4.5 6v5.5c0 4.5 3 8 7.5 9.5 4.5-1.500 7.500-5 7.500-9.500V6z" />
+      <path d="m9 12 2.200 2.200L15.500 10" />
+    </svg>
+  );
+}

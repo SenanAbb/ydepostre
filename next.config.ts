@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: "/mi-perfil", destination: "/mi-cuenta", permanent: true }];
+  },
   async headers() {
     return [
       {

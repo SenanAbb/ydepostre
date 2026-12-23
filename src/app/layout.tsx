@@ -6,6 +6,7 @@ import { ConsentProvider } from "@/components/consent/ConsentProvider";
 import { AuthModalProvider } from "@/components/auth/AuthModal";
 import { SessionProvider } from "@/components/auth/SessionProvider";
 import { NoticeProvider } from "@/components/ui/Notice";
+import { DevDebug } from "@/components/dev/DevDebug";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -80,6 +81,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
             <Footer />
             <BottomNav />
+            {/* PLACEHOLDER-PROD: depuración, solo en desarrollo */}
+            {process.env.NODE_ENV !== "production" ? <DevDebug /> : null}
           </AuthModalProvider>
         </SessionProvider>
         </NoticeProvider>

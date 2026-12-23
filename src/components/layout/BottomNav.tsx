@@ -5,9 +5,8 @@ import { usePathname } from "next/navigation";
 import type { CSSProperties } from "react";
 
 import { useSession } from "@/components/auth/SessionProvider";
-import { ACCOUNT_NAV } from "@/lib/content";
-
 import { isActive, NAV_ICONS } from "./navigation";
+import { useAccountNav } from "./useAccountNav";
 
 /**
  * Barra de pestañas inferior (móvil y tablet con sesión): píldora flotante y minimalista; la pestaña activa se
@@ -18,18 +17,19 @@ import { isActive, NAV_ICONS } from "./navigation";
 export function BottomNav() {
   const { user } = useSession();
   const pathname = usePathname();
+  const items = useAccountNav();
   if (!user) return null;
 
-  const activeIndex = ACCOUNT_NAV.findIndex((item) => isActive(pathname, item.href));
+  const activeIndex = items.findIndex((item) => isActive(pathname, item.href));
 
   return (
     <>
       <div aria-hidden="true" className="h-[calc(5.25rem+env(safe-area-inset-bottom))] bg-cobalt-900 lg:hidden" />
       {/* viewTransitionName: la barra queda fuera del fundido entre páginas (si no, parpadea al navegar) */}
       <nav aria-label="Mi cuenta" className="tabbar lg:hidden" style={{ viewTransitionName: "tabbar" }}>
-        <ul className="tabbar-list" style={{ "--n": ACCOUNT_NAV.length, "--idx": Math.max(activeIndex, 0) } as CSSProperties}>
+        <ul className="tabbar-list" style={{ "--n": items.length, "--idx": Math.max(activeIndex, 0) } as CSSProperties}>
           <li aria-hidden="true" className="tabbar-pill" data-visible={activeIndex >= 0 ? "" : undefined} />
-          {ACCOUNT_NAV.map((item) => {
+          {items.map((item) => {
             const Icon = NAV_ICONS[item.icon];
             return (
               <li key={item.href} className="flex-1">

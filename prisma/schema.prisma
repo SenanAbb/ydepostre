@@ -1,0 +1,159 @@
+// Espejo del esquema SQL de /db/migrations (la fuente de verdad). Prisma se usa solo como cliente de consultas:
+// el esquema no se cambia desde aquí. Al añadir una migración SQL, actualiza este archivo
+// (`npm run db:pull -- --print` muestra cómo queda la BD para compararlo) y ejecuta `npm run db:generate`.
+// Nombres en inglés y camelCase en el código; @map/@@map los enlazan con las columnas/tablas SQL.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  user
+  admin
+  superadmin
+
+  @@map("user_role")
+}
+
+enum AuthTokenPurpose {
+  verify_email
+  reset_password
+
+  @@map("auth_token_purpose")
+}
+
+enum DeletionStatus {
+  pending
+  completed
+  rejected
+  cancelled
+
+  @@map("deletion_status")
+}
+
+enum ConsentType {
+  terms
+  marketing
+
+  @@map("consent_type")
+}
+
+model User {
+  id                  String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  /// Nombre de pila.
+  name                String
+  lastName1           String    @map("last_name1")
+  lastName2           String    @map("last_name2")
+  /// Opcional, normalizado: + y dígitos.
+  phone               String?
+  email               String    @unique @db.Citext
+  /// bcrypt. null = cuenta sin contraseña (OAuth futuro).
+  passwordHash        String?   @map("password_hash")
+  role                UserRole  @default(user)
+  emailVerifiedAt     DateTime? @map("email_verified_at") @db.Timestamptz(6)
+  /// Bloqueada por un admin: no puede iniciar sesión.
+  disabledAt          DateTime? @map("disabled_at") @db.Timestamptz(6)
+  lastLoginAt         DateTime? @map("last_login_at") @db.Timestamptz(6)
+  /// Suspendida por la propia usuaria (reversible). Distinto de disabledAt (bloqueo de un admin).
+  deactivatedAt       DateTime? @map("deactivated_at") @db.Timestamptz(6)
+  deletionRequestedAt DateTime? @map("deletion_requested_at") @db.Timestamptz(6)
+  /// Datos personales ya borrados (la fila se conserva por pedidos/pagos).
+  anonymizedAt        DateTime? @map("anonymized_at") @db.Timestamptz(6)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+
+  sessions          Session[]
+  authTokens        AuthToken[]
+  consents          Consent[]
+  deletionRequests  AccountDeletionRequest[] @relation("requester")
+  resolvedDeletions AccountDeletionRequest[] @relation("resolver")
+
+  @@map("users")
+}
+
+model Session {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  /// SHA-256 del token de la cookie (32 bytes). El token en claro nunca se guarda.
+  tokenHash  Bytes     @unique @map("token_hash")
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
+  userAgent  String?   @map("user_agent")
+  ip         String?   @db.Inet
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model AuthToken {
+  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  purpose   AuthTokenPurpose
+  tokenHash Bytes            @unique @map("token_hash")
+  email     String           @db.Citext
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  expiresAt DateTime         @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime?        @map("used_at") @db.Timestamptz(6)
+  ip        String?          @db.Inet
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose, createdAt(sort: Desc)])
+  @@map("auth_tokens")
+}
+
+/// Histórico RGPD de solo añadir (un trigger SQL impide los UPDATE).
+model Consent {
+  id              BigInt      @id @default(autoincrement())
+  userId          String      @map("user_id") @db.Uuid
+  type            ConsentType
+  granted         Boolean
+  documentVersion String      @map("document_version")
+  textSnapshot    String      @map("text_snapshot")
+  source          String
+  ip              String?     @db.Inet
+  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type, createdAt(sort: Desc)])
+  @@map("consents")
+}
+
+model LoginAttempt {
+  id        BigInt   @id @default(autoincrement())
+  email     String   @db.Citext
+  ip        String?  @db.Inet
+  success   Boolean
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([email, createdAt(sort: Desc)])
+  @@index([ip, createdAt(sort: Desc)])
+  @@map("login_attempts")
+}
+
+model AccountDeletionRequest {
+  id          String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String         @map("user_id") @db.Uuid
+  status      DeletionStatus @default(pending)
+  requestedAt DateTime       @default(now()) @map("requested_at") @db.Timestamptz(6)
+  resolvedAt  DateTime?      @map("resolved_at") @db.Timestamptz(6)
+  resolvedBy  String?        @map("resolved_by") @db.Uuid
+  note        String?
+
+  user     User  @relation("requester", fields: [userId], references: [id])
+  resolver User? @relation("resolver", fields: [resolvedBy], references: [id])
+
+  @@index([status, requestedAt])
+  @@map("account_deletion_requests")
+}

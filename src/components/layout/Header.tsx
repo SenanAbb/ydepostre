@@ -11,9 +11,10 @@ import { useSession } from "@/components/auth/SessionProvider";
 import { Button } from "@/components/ui/Button";
 import { CloseIcon, MenuIcon } from "@/components/ui/Icons";
 import { cn } from "@/lib/cn";
-import { ACCOUNT_NAV, NAV } from "@/lib/content";
+import { NAV } from "@/lib/content";
 
 import { isActive } from "./navigation";
+import { useAccountNav } from "./useAccountNav";
 import { UserMenu } from "./UserMenu";
 import { WhatsAppHelp } from "./WhatsAppHelp";
 
@@ -34,6 +35,7 @@ export function Header() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { openAuth } = useAuthModal();
   const { user, ready } = useSession();
+  const accountNav = useAccountNav();
   const pathname = usePathname();
 
   useEffect(() => {
@@ -90,7 +92,7 @@ export function Header() {
 
         <nav aria-label="Principal" className="hidden items-center gap-5 whitespace-nowrap lg:flex xl:gap-7">
           {user
-            ? ACCOUNT_NAV.filter((item) => item.top).map((item) => (
+            ? accountNav.filter((item) => item.top).map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
@@ -125,20 +127,12 @@ export function Header() {
           </div>
         </div>
 
-        {/* Móvil/tablet. Con sesión: avatar (la navegación va en la barra inferior). Sin sesión: "Entrar" siempre a la vista + menú */}
+        {/* Móvil/tablet. Con sesión: avatar con menú (cuenta, catálogo, recetarios y cerrar sesión). Sin sesión: "Entrar" siempre a la vista + menú */}
         <div className="flex items-center gap-1 lg:hidden">
           <WhatsAppHelp className="mr-1" />
           <div className={cn("flex items-center gap-1", !ready && "invisible")}>
           {user ? (
-            <Link
-              href="/mi-perfil"
-              aria-label="Mi perfil"
-              className="grid size-11 place-items-center"
-            >
-              <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-cobalt text-[0.95rem] font-bold text-crema-50">
-                {user.name.charAt(0).toUpperCase()}
-              </span>
-            </Link>
+            <UserMenu compact />
           ) : (
             <>
               <Button variant="primary" className="min-h-11 px-5 py-2 text-[0.95rem]" onClick={() => openAuth("login")}>

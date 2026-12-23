@@ -4,9 +4,14 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { useSession } from "@/components/auth/SessionProvider";
+import { cn } from "@/lib/cn";
 
-/** Avatar con menú desplegable (escritorio): perfil y cerrar sesión. Se cierra con Esc, clic fuera o al elegir. */
-export function UserMenu() {
+/**
+ * Avatar con menú desplegable: cuenta y cerrar sesión. Se cierra con Esc, clic
+ * fuera o al elegir. `compact` (móvil y tableta) deja solo el avatar y añade los accesos a Catálogo y Mis recetarios,
+ * que en escritorio ya están en la barra superior.
+ */
+export function UserMenu({ compact = false }: { compact?: boolean }) {
   const { user, signOut } = useSession();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -37,18 +42,33 @@ export function UserMenu() {
         aria-expanded={open}
         aria-controls={menuId}
         aria-haspopup="true"
-        className="flex min-h-11 items-center gap-2.5 rounded-full py-1 pl-1 pr-3 text-[0.95rem] font-semibold text-cobalt transition-colors [@media(hover:hover)]:hover:bg-cobalt/8"
+        aria-label={compact ? "Menú de mi cuenta" : undefined}
+        className={cn(
+          "flex min-h-11 items-center gap-2.5 rounded-full py-1 pl-1 text-[0.95rem] font-semibold text-cobalt transition-colors [@media(hover:hover)]:hover:bg-cobalt/8",
+          compact ? "pr-1" : "pr-3",
+        )}
       >
         <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-cobalt font-bold text-crema-50">
           {user.name.charAt(0).toUpperCase()}
         </span>
-        {user.name}
+        {compact ? null : user.name}
       </button>
       {open ? (
         <div id={menuId} className="enter absolute right-0 top-full mt-2 w-56 rounded-2xl border border-ink/10 bg-crema-50 p-2 shadow-lift">
-          <Link href="/mi-perfil" onClick={() => setOpen(false)} className={item}>
-            Mi perfil
+          {compact ? (
+            <>
+              <Link href="/recetarios" onClick={() => setOpen(false)} className={item}>
+                Catálogo
+              </Link>
+              <Link href="/mis-recetarios" onClick={() => setOpen(false)} className={item}>
+                Mis recetarios
+              </Link>
+            </>
+          ) : null}
+          <Link href="/mi-cuenta" onClick={() => setOpen(false)} className={item}>
+            Mi cuenta
           </Link>
+          <hr aria-hidden="true" className="my-1 border-ink/10" />
           <button
             type="button"
             onClick={() => {

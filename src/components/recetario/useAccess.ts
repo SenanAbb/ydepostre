@@ -19,7 +19,7 @@ export function useAccess(slug: string): Access {
   const { user, ready } = useSession();
   if (!ready) return { kind: "loading" };
   if (!user) return { kind: "guest" };
-  const owned: { slug: string; date: string; status: OwnedStatus } | undefined = (MY_RECETARIOS[user.id] ?? []).find(
+  const owned: { slug: string; date: string; status: OwnedStatus } | undefined = (MY_RECETARIOS[user.email] ?? []).find(
     (m) => m.slug === slug,
   );
   if (!owned) return { kind: "buyer" };

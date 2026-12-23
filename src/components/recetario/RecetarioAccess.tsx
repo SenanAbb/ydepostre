@@ -5,9 +5,11 @@ import { createPortal } from "react-dom";
 
 import { useAuthModal } from "@/components/auth/AuthModal";
 import { useSession } from "@/components/auth/SessionProvider";
+import { UnverifiedWarning } from "@/components/auth/UnverifiedWarning";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/Icons";
 import { Modal } from "@/components/ui/Modal";
+import { useNotice } from "@/components/ui/Notice";
 import { Price } from "@/components/ui/Price";
 import { cn } from "@/lib/cn";
 import { PAYMENT_METHODS, type Recetario } from "@/lib/content";
@@ -28,6 +30,7 @@ export function RecetarioAccess({ r }: { r: Recetario }) {
   const access = useAccess(r.slug);
   const { user } = useSession();
   const { openAuth } = useAuthModal();
+  const { notify } = useNotice();
   const [checkout, setCheckout] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const [panelVisible, setPanelVisible] = useState(true);
@@ -42,7 +45,13 @@ export function RecetarioAccess({ r }: { r: Recetario }) {
     return () => io.disconnect();
   }, []);
 
-  const buy = () => (access.kind === "guest" ? openAuth("register") : setCheckout(true));
+  const unverified = Boolean(user && !user.emailVerified);
+  // Sin correo confirmado se puede mirar, pero no comprar (el servidor lo volverá a exigir en el checkout).
+  const buy = () => {
+    if (access.kind === "guest") return openAuth("register");
+    if (unverified) return notify({ message: "Confirma tu correo para poder comprar. Te lo hemos enviado al registrarte.", duration: 7000 });
+    setCheckout(true);
+  };
   const buyLabel = access.kind === "guest" ? "Crear cuenta y comprar" : "Comprar recetario";
   const hasBar = access.kind === "guest" || access.kind === "buyer" || access.kind === "ready";
 
@@ -71,6 +80,7 @@ export function RecetarioAccess({ r }: { r: Recetario }) {
             </p>
           ) : access.kind === "loading" ? null : (
             <>
+              <UnverifiedWarning className="mb-3" />
               <Button variant="sell" size="lg" className="w-full" onClick={buy}>
                 {buyLabel}
               </Button>
