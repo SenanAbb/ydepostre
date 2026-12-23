@@ -107,6 +107,12 @@ export function Footer() {
             </li>
           </ul>
         </div>
+        <p className="mt-2 text-sm">
+          Diseñado por{" "}
+          <a href="https://www.sananabbasov.dev/" target="_blank" rel="noopener" className="inline-flex min-h-11 items-center font-semibold underline-offset-4 hover:text-white hover:underline">
+            Sanan Abbasov
+          </a>
+        </p>
       </div>
     </footer>
   );

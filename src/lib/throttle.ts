@@ -3,7 +3,7 @@ import "server-only";
 /** Piezas comunes de los límites de frecuencia (login, recuperar contraseña, registro, verificación de correo). */
 export const MINUTE_MS = 60_000;
 export const HOUR_MS = 60 * MINUTE_MS;
-export const DAY_MS = 24 * HOUR_MS;
+const DAY_MS = 24 * HOUR_MS;
 
 /** Inicio de una ventana de `windowMs` que termina ahora: `where: { createdAt: { gte: since(HOUR_MS) } }`. */
 export const since = (windowMs: number) => new Date(Date.now() - windowMs);

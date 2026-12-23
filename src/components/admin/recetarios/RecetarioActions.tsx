@@ -99,11 +99,11 @@ export function DeleteDraft({ id }: { id: string }) {
 
   async function remove() {
     setBusy(true);
-    const res = await fetch(`/api/admin/recetarios/${id}`, { method: "DELETE" });
+    const res = await sendJson(`/api/admin/recetarios/${id}`, undefined, "DELETE");
     if (res.ok) return router.push("/admin/recetarios");
     setBusy(false);
     setOpen(false);
-    setError(((await res.json().catch(() => null)) as { message?: string } | null)?.message ?? "No se ha podido borrar.");
+    setError(res.data.message ?? "No se ha podido borrar.");
   }
 
   return (
@@ -120,7 +120,7 @@ export function DeleteDraft({ id }: { id: string }) {
 }
 
 /** Descarta el borrador de un recetario ya publicado: la versión publicada queda intacta. */
-export function DiscardDraft({ r, onChanged }: { r: AdminRecetario; onChanged: () => void }) {
+function DiscardDraft({ r, onChanged }: { r: AdminRecetario; onChanged: () => void }) {
   const { run, busy, error } = useRecetarioAction(r.id, onChanged);
   const [open, setOpen] = useState(false);
   return (

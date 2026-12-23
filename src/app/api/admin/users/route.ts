@@ -1,11 +1,11 @@
 import { PAGE_SIZE, USER_STATUSES, usersWhere, type UserStatus } from "@/lib/account/admin-users";
-import { requireAdmin } from "@/lib/auth/guards";
+import { guardAdmin } from "@/lib/auth/guards";
 import { json } from "@/lib/auth/request";
 import { db } from "@/lib/db";
 
 /** Lista de cuentas con búsqueda (nombre, apellidos, correo), filtro por rol y estado, y paginación. Solo admins. */
 export async function GET(request: Request) {
-  const auth = await requireAdmin();
+  const auth = await guardAdmin(request, { mutating: false });
   if ("error" in auth) return auth.error;
 
   const params = new URL(request.url).searchParams;

@@ -8,7 +8,7 @@ import { HOUR_MS, MINUTE_MS, purgeOldSometimes, since } from "@/lib/throttle";
 import { hashPassword } from "./password";
 import { consumeAuthToken, issueAuthToken } from "./tokens";
 
-export const RESET_TTL_MINUTES = 60;
+const RESET_TTL_MINUTES = 60;
 /** Espera mínima entre dos solicitudes del mismo correo. */
 const COOLDOWN_MS = MINUTE_MS;
 const MAX_PER_EMAIL_PER_HOUR = 3;

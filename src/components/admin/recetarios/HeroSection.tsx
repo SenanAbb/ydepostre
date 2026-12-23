@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 import { FormError } from "@/components/ui/FormError";
-import { NETWORK_ERROR } from "@/lib/api-client";
+import { sendBody, sendJson } from "@/lib/api-client";
 import type { AdminRecetario } from "@/lib/recetarios/dto";
 
 const ACCEPT = ["image/jpeg", "image/png", "image/webp"];
@@ -23,12 +23,8 @@ export function HeroSection({ recetarioId, draft, onChanged }: { recetarioId: st
     setError(null);
     if (!ACCEPT.includes(file.type)) return setError("La imagen debe ser JPG, PNG o WEBP.");
     setBusy(true);
-    try {
-      const res = await fetch(`/api/admin/recetarios/${recetarioId}/hero`, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
-      if (!res.ok) setError(((await res.json().catch(() => null)) as { message?: string } | null)?.message ?? "No se ha podido subir la imagen.");
-    } catch {
-      setError(NETWORK_ERROR);
-    }
+    const res = await sendBody(`/api/admin/recetarios/${recetarioId}/hero`, file, file.type);
+    if (!res.ok) setError(res.data.message ?? "No se ha podido subir la imagen.");
     setBusy(false);
     if (input.current) input.current.value = "";
     onChanged();
@@ -37,12 +33,8 @@ export function HeroSection({ recetarioId, draft, onChanged }: { recetarioId: st
   async function remove() {
     setError(null);
     setBusy(true);
-    try {
-      const res = await fetch(`/api/admin/recetarios/${recetarioId}/hero`, { method: "DELETE" });
-      if (!res.ok) setError(((await res.json().catch(() => null)) as { message?: string } | null)?.message ?? "No se ha podido quitar la foto.");
-    } catch {
-      setError(NETWORK_ERROR);
-    }
+    const res = await sendJson(`/api/admin/recetarios/${recetarioId}/hero`, undefined, "DELETE");
+    if (!res.ok) setError(res.data.message ?? "No se ha podido quitar la foto.");
     setBusy(false);
     onChanged();
   }

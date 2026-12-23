@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/lib/auth/guards";
+import { guardAdmin } from "@/lib/auth/guards";
 import { json } from "@/lib/auth/request";
 import { db } from "@/lib/db";
 
@@ -6,8 +6,8 @@ import { db } from "@/lib/db";
 const LEGAL_DAYS = 30;
 
 /** Lista las solicitudes de eliminación (pendientes primero, de la más antigua a la más reciente). Solo admins. */
-export async function GET() {
-  const auth = await requireAdmin();
+export async function GET(request: Request) {
+  const auth = await guardAdmin(request, { mutating: false });
   if ("error" in auth) return auth.error;
 
   const rows = await db.accountDeletionRequest.findMany({

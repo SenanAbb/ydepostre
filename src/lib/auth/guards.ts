@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isSameOrigin, json } from "./request";
 import { isAdmin } from "./roles";
 import { getSessionUser } from "./session";
 import type { SessionUser } from "./types";
@@ -12,4 +13,13 @@ export async function requireAdmin(): Promise<{ admin: SessionUser } | { error: 
   const user = await getSessionUser();
   if (!user || !isAdmin(user.role)) return { error: new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } }) };
   return { admin: user };
+}
+
+/**
+ * Entrada común de las rutas `/api/admin/*`: si la ruta cambia datos (`mutating`) exige mismo origen (defensa CSRF) y
+ * después el admin de la sesión. Devuelve el admin o la respuesta que hay que devolver tal cual.
+ */
+export async function guardAdmin(request: Request, { mutating }: { mutating: boolean }): Promise<{ admin: SessionUser } | { error: Response }> {
+  if (mutating && !isSameOrigin(request)) return { error: json({ error: "forbidden" }, { status: 403 }) };
+  return requireAdmin();
 }

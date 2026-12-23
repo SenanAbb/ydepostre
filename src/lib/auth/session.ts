@@ -12,7 +12,7 @@ import type { SessionUser } from "./types";
 const isProd = process.env.NODE_ENV === "production";
 /** En producción (HTTPS) el prefijo __Host- obliga a Secure + path=/ + sin Domain: la cookie no se puede fijar desde subdominios. */
 export const SESSION_COOKIE = isProd ? "__Host-ydp_session" : "ydp_session";
-export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 /** Refresca last_seen_at como mucho cada 5 min (evita una escritura por petición). */
 const TOUCH_EVERY_MS = 5 * 60 * 1000;
 

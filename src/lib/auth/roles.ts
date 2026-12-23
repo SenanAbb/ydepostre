@@ -12,7 +12,7 @@ const RANK: Record<Role, number> = { user: 0, admin: 1, superadmin: 2 };
 export const ROLE_LABELS: Record<Role, string> = { user: "Usuario", admin: "Administración", superadmin: "Superadmin" };
 
 /** ¿Tiene `role` al menos el nivel `min`? */
-export const hasRole = (role: Role, min: Role) => RANK[role] >= RANK[min];
+const hasRole = (role: Role, min: Role) => RANK[role] >= RANK[min];
 
 export const isAdmin = (role: Role) => hasRole(role, "admin");
 export const isSuperadmin = (role: Role) => role === "superadmin";
@@ -33,13 +33,13 @@ export function canChangeRole(actor: { id: string; role: Role }, target: { id: s
 }
 
 /** ¿Puede `actor` BLOQUEAR a `target`? Solo a quien tenga un rol estrictamente inferior: un admin no bloquea a otro admin. */
-export const canBlock = (actor: { id: string; role: Role }, target: { id: string; role: Role }) => outranks(actor, target) && RANK[target.role] < RANK[actor.role];
+const canBlock = (actor: { id: string; role: Role }, target: { id: string; role: Role }) => outranks(actor, target) && RANK[target.role] < RANK[actor.role];
 
 /**
  * ¿Puede `actor` DESBLOQUEAR a `target`? A quien tenga un rol inferior o igual (nunca a sí mismo): devolver el acceso no hace
  * daño, y así un admin recupera a otro admin sin tener que degradarlo a usuario, desbloquearlo y volver a ascenderlo.
  */
-export const canUnblock = (actor: { id: string; role: Role }, target: { id: string; role: Role }) => outranks(actor, target);
+const canUnblock = (actor: { id: string; role: Role }, target: { id: string; role: Role }) => outranks(actor, target);
 
 /** ¿Puede `actor` cambiar el estado de bloqueo de `target` al valor `blocked`? */
 export const canSetBlocked = (actor: { id: string; role: Role }, target: { id: string; role: Role }, blocked: boolean) => (blocked ? canBlock(actor, target) : canUnblock(actor, target));

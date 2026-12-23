@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { sendJson } from "@/lib/api-client";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { CheckIcon } from "@/components/ui/Icons";
@@ -22,13 +23,10 @@ export function VerifyEmail({ token }: { token: string | null }) {
     // En desarrollo React monta dos veces: el token solo puede gastarse una.
     if (!token || started.current) return;
     started.current = true;
-    fetch("/api/auth/verify-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token }) })
-      .then((res) => res.json() as Promise<{ status: "ok" | "invalid" | "expired" }>)
-      .then(async ({ status }) => {
-        setState(status);
-        if (status === "ok") await refresh();
-      })
-      .catch(() => setState("error"));
+    void sendJson<{ status: "ok" | "invalid" | "expired" }>("/api/auth/verify-email", { token }).then(async ({ data }) => {
+      setState(data.status ?? "error");
+      if (data.status === "ok") await refresh();
+    });
   }, [token, refresh]);
 
   if (state === "checking") {
