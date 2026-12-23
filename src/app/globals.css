@@ -1187,29 +1187,17 @@ body[data-env="dev"] [data-placeholder] {
 }
 
 /* Barra inferior: píldora flotante minimalista. Un indicador rosa se desliza hasta la pestaña activa. */
-.tabbar,
-.tabbar-shadow {
+.tabbar {
   position: fixed;
   inset-inline: 0.75rem;
   bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  z-index: 40;
   max-width: 26rem;
   margin-inline: auto;
   border-radius: 999px;
-}
-.tabbar {
-  z-index: 40;
   background: var(--color-crema-50); /* opaca: con transparencia/blur se veía el contenido de detrás como un artefacto */
-  box-shadow: 0 0 0 1px rgb(38 42 58 / 0.06);
-}
-/* La sombra va en un elemento aparte, sin view-transition-name: en iOS (Safari) la captura de la barra recorta
-   la sombra con un corte horizontal duro. Mismo tono tintado que el resto del relieve, más corta y suave. */
-.tabbar-shadow {
-  z-index: 39;
-  height: 4.25rem; /* alto de la barra: 3,5 rem de pestaña + 0,75 rem de relleno */
-  pointer-events: none;
-  box-shadow:
-    0 2px 4px rgb(22 33 99 / 0.1),
-    0 10px 22px -10px rgb(22 33 99 / 0.3);
+  /* Sin sombra difusa: en iOS (Safari) dejaba un halo recortado debajo de la barra. Solo un borde fino que la separa del fondo. */
+  box-shadow: 0 0 0 1px rgb(22 33 99 / 0.1);
 }
 .tabbar-list {
   position: relative;
