@@ -9,6 +9,7 @@ import { NoticeProvider } from "@/components/ui/Notice";
 import { DevDebug } from "@/components/dev/DevDebug";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
+import { themeScript } from "@/lib/theme";
 import { Header } from "@/components/layout/Header";
 import { SITE } from "@/lib/site";
 
@@ -53,19 +54,20 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAF1E0",
+  themeColor: "#FAF1E0", // el modo oscuro lo actualiza al cambiar (ver lib/theme.ts)
   width: "device-width",
   initialScale: 1,
 };
 
 /** Marca el documento como "con JS" antes del primer pintado: los revelados solo ocultan si hay JS. */
 const jsFlag = `document.documentElement.classList.add("js")`;
+const headScript = `${jsFlag};${themeScript}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang={SITE.lang} data-scroll-behavior="smooth" className={`${montserrat.variable} ${pacifico.variable}`} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: jsFlag }} />
+        <script dangerouslySetInnerHTML={{ __html: headScript }} />
       </head>
       <body data-env={process.env.NODE_ENV === "production" ? "prod" : "dev"}>
         <a href="#contenido" className="skip-link">

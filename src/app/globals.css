@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Modo oscuro: lo decide `data-theme` en <html> (lo fija un script antes del primer pintado; ver ThemeScript). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 /* ==========================================================================
    ¿Y de Postre? — tokens de marca + movimiento
    Fuente de verdad de color/tipografía: .claude/skills/brand-system/SKILL.md
@@ -19,6 +22,7 @@
   --color-beige-rosa: #f7e4df;
 
   /* --- Color: derivados documentados (no son nuevos colores de marca) --- */
+  --color-cobalt-fixed: #2e41b5; /* el cobalto de marca como FONDO de sección: igual en claro y oscuro */
   --color-cobalt-700: #23348f; /* hover del cobalto (brand-system: cobalt.dark) */
   --color-cobalt-900: #162163; /* footer, texto sobre dorado */
   --color-magenta-700: #a3173d; /* hover del magenta */
@@ -28,6 +32,10 @@
   --color-gold-600: #b8800f; /* estrellas: ≥3:1 sobre crema (el dorado base da 2:1) */
   --color-ink: #262a3a; /* texto de cuerpo */
   --color-ink-soft: #4c5161; /* texto secundario */
+  --color-field: #ffffff; /* fondo de campos de formulario */
+  /* Texto sobre superficies cobalto (pie, secciones azules, barras oscuras): NO cambia con el tema. */
+  --color-on-cobalt: #fefaf2;
+  --color-on-cobalt-soft: #f9e2e6;
 
   /* --- Tipografía --- */
   --font-body: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
@@ -133,18 +141,18 @@
   --surface-ring: var(--color-cobalt);
 }
 [data-surface="cobalt"] {
-  --surface-bg: var(--color-cobalt);
-  --surface-text: var(--color-crema-50);
-  --surface-heading: var(--color-crema-50);
-  --surface-lead: var(--color-rosa-200);
+  --surface-bg: var(--color-cobalt-fixed);
+  --surface-text: var(--color-on-cobalt);
+  --surface-heading: var(--color-on-cobalt);
+  --surface-lead: var(--color-on-cobalt-soft);
   --surface-eyebrow: var(--color-gold-300);
   --surface-ring: var(--color-gold-300);
 }
 [data-surface="cobalt-900"] {
   --surface-bg: var(--color-cobalt-900);
-  --surface-text: var(--color-rosa-200);
-  --surface-heading: var(--color-crema-50);
-  --surface-lead: var(--color-rosa-200);
+  --surface-text: var(--color-on-cobalt-soft);
+  --surface-heading: var(--color-on-cobalt);
+  --surface-lead: var(--color-on-cobalt-soft);
   --surface-eyebrow: var(--color-gold-300);
   --surface-ring: var(--color-gold-300);
 }
@@ -353,7 +361,7 @@
   /* ---- Tarjetas ---- */
   .card {
     background: var(--color-crema-50);
-    border: 1px solid rgb(38 42 58 / 0.1);
+    border: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
   }
@@ -419,7 +427,7 @@
   left: 0;
   right: 0;
   top: calc(100% - 3px); /* solape de 3 px: elimina la costura entre secciones */
-  height: calc(120px * var(--gfx-k)); /* margen para que la animación ooze (x1,16) no corte las gotas */
+  height: round(up, calc(120px * var(--gfx-k)), 2px); /* (entero, como en .wave) margen para que la animación ooze (x1,16) no corte las gotas */
   z-index: 5;
   overflow: hidden;
   line-height: 0;
@@ -467,7 +475,8 @@
   left: 0;
   right: 0;
   top: calc(100% - 3px); /* solape: sin costura entre secciones */
-  height: calc(90px * var(--gfx-k) * var(--wave-flat));
+  /* Altura en píxeles enteros: con medio píxel, el borde inferior de la capa dejaba una línea fina visible sobre el pie. */
+  height: round(up, calc(90px * var(--gfx-k) * var(--wave-flat)), 2px);
   z-index: 5;
   overflow: hidden;
   pointer-events: none;
@@ -883,12 +892,12 @@
     box-shadow var(--dur-base) var(--ease-move);
 }
 .site-header[data-scrolled] {
-  background: rgb(250 241 224 / 0.9);
-  box-shadow: 0 1px 0 rgb(38 42 58 / 0.1);
+  background: color-mix(in srgb, var(--color-crema) 90%, transparent);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--color-ink) 10%, transparent);
 }
 @supports (backdrop-filter: blur(1px)) {
   .site-header[data-scrolled] {
-    background: rgb(250 241 224 / 0.82);
+    background: color-mix(in srgb, var(--color-crema) 82%, transparent);
     backdrop-filter: blur(14px) saturate(1.2);
   }
 }
@@ -1218,6 +1227,36 @@ body[data-env="dev"] [data-placeholder] {
   /* Sin sombra difusa: en iOS (Safari) dejaba un halo recortado debajo de la barra. Solo un borde fino que la separa del fondo. */
   box-shadow: 0 0 0 1px rgb(22 33 99 / 0.1);
 }
+.tabbar-hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(5.6rem + env(safe-area-inset-bottom));
+  z-index: 41;
+  translate: -50% 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  background: var(--color-cobalt);
+  color: var(--color-crema-50);
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-lift);
+}
+/* La flecha del globo apunta a la barra. */
+.tabbar-hint::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  translate: -50% 0;
+  border: 0.5rem solid transparent;
+  border-top-color: var(--color-cobalt);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tabbar-hint {
+    animation: bob 1.6s ease-in-out infinite;
+  }
+}
 .tabbar-list {
   position: relative;
   display: flex;
@@ -1272,4 +1311,96 @@ body[data-env="dev"] [data-placeholder] {
 }
 .tabbar-item:active .tabbar-icon {
   transform: scale(0.88);
+}
+
+/* Carga: esqueletos y entrada suave. Regla del proyecto: nada aparece de golpe ni a saltos.
+   El brillo solo usa transform (barrido) y la entrada solo opacity/transform. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background: color-mix(in oklab, var(--color-rosa) 60%, var(--color-crema-50));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgb(254 250 242 / 0.95), transparent);
+    animation: skeleton-sweep 1.5s ease-in-out infinite;
+  }
+  .fade-in {
+    animation: fade-in 0.4s var(--ease-out, ease-out) both;
+  }
+}
+@keyframes skeleton-sweep {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* Indicador deslizante del menú lateral/pestañas de cuenta y administración (como el de la barra inferior). */
+.sidebar-pill {
+  transition:
+    transform 0.4s var(--ease-soft),
+    width 0.4s var(--ease-soft),
+    height 0.4s var(--ease-soft),
+    opacity 0.2s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-pill {
+    transition-duration: 0.01ms;
+  }
+}
+
+/* ==========================================================================
+   Modo oscuro ("cobalto profundo"): se reasignan los tokens y todo lo que los usa cambia solo.
+   Sentido: los tokens de TEXTO (ink, cobalt…) se aclaran y los de FONDO (crema, crema-50…) se oscurecen; un botón
+   "fondo cobalto + texto crema-50" se invierte entero y mantiene el contraste. Lo que debe ser siempre claro u oscuro
+   (texto sobre el pie, sobre secciones cobalto…) usa --color-on-cobalt*, que no cambia. Las portadas y páginas de
+   los PDF no se tocan: son el producto.
+   ========================================================================== */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-crema: #111952; /* fondo de página */
+  --color-crema-50: #1b2569; /* tarjetas y paneles */
+  --color-field: #0e1544; /* campos de formulario */
+  --color-ink: #f4ecdc;
+  --color-ink-soft: #b8bedf;
+  --color-cobalt: #aebbff; /* títulos, enlaces y fondo de botón primario */
+  --color-cobalt-700: #cbd4ff; /* hover del primario: más claro */
+  --color-cobalt-900: #0a1036; /* pie y texto sobre dorado */
+  --color-magenta: #d62f5d; /* fondo del botón de compra: texto blanco ≥4,5:1 */
+  --color-magenta-700: #ec4a73;
+  --color-rosa: #382a66;
+  --color-rosa-200: #2b2459;
+  --color-celeste: #173873;
+  --color-beige-rosa: #2a2150;
+  --color-durazno: #7a4a3a;
+  --color-gold-600: #e2a747;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 30px -18px rgb(0 0 0 / 0.6);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 30px 60px -28px rgb(0 0 0 / 0.7);
+  --shadow-photo: 0 26px 60px -22px rgb(0 0 0 / 0.6), 0 6px 18px -10px rgb(0 0 0 / 0.5);
+}
+/* Etiquetas (eyebrow) y foco sobre las superficies que se oscurecen: el magenta de marca se queda corto de contraste. */
+:root[data-theme="dark"] :is([data-surface="crema"], [data-surface="crema-50"], [data-surface="rosa"], [data-surface="celeste"]) {
+  --surface-eyebrow: #ff86a3;
+  --surface-ring: #ff86a3;
+}
+/* El texto magenta sobre fondo oscuro necesita un rosa más claro para legibilidad. */
+:root[data-theme="dark"] .text-magenta {
+  color: #ff86a3;
+}
+:root[data-theme="dark"] .scatter[data-tone="cobalt"] {
+  color: rgb(174 187 255 / 0.07);
+}
+:root[data-theme="dark"] .skeleton::after {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.1), transparent);
 }
