@@ -1,9 +1,11 @@
 import { ChefCarousel } from "@/components/sections/ChefCarousel";
 import { Reveal } from "@/components/motion/Reveal";
 import { Section } from "@/components/ui/Section";
-import { InstagramIcon } from "@/components/ui/Icons";
+import { ButtonLink } from "@/components/ui/Button";
+import { InstagramIcon, WhatsAppIcon } from "@/components/ui/Icons";
 import { Shape } from "@/components/ui/Shape";
-import { CHEF_SLIDES, INSTAGRAM } from "@/lib/content";
+import { CHEF_SLIDES, INSTAGRAM, POSTRES_MENU } from "@/lib/content";
+import { whatsappUrl } from "@/lib/site";
 
 export function SobreMi() {
   return (
@@ -33,15 +35,28 @@ export function SobreMi() {
             casa.
           </p>
           <p className="script mt-4 text-[1.7rem] text-magenta">— Con cariño, la pastelera</p>
-          <a
-            href={INSTAGRAM.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-cobalt px-5 font-semibold text-crema-50 transition-colors hover:bg-cobalt-900"
-          >
-            <InstagramIcon className="size-5" />
-            Sígueme en Instagram <span className="sr-only">({INSTAGRAM.handle}, se abre en otra pestaña)</span>
-          </a>
+          <p className="mt-4 text-ink-soft">
+            ¿Prefieres que lo hornee yo? También hago postres por encargo en Barquisimeto. Mira el{" "}
+            <a
+              href={POSTRES_MENU.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-cobalt underline underline-offset-2"
+            >
+              menú de postres<span className="sr-only"> (se abre en otra pestaña)</span>
+            </a>{" "}
+            y escríbeme por WhatsApp para hacer tu pedido.
+          </p>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <ButtonLink href={whatsappUrl()} variant="sell" target="_blank" rel="noopener noreferrer">
+              <WhatsAppIcon className="size-5" />
+              Pedir postres por WhatsApp <span className="sr-only">(se abre en otra pestaña)</span>
+            </ButtonLink>
+            <ButtonLink href={INSTAGRAM.url} variant="primary" target="_blank" rel="noopener noreferrer">
+              <InstagramIcon className="size-5" />
+              Sígueme en Instagram <span className="sr-only">({INSTAGRAM.handle}, se abre en otra pestaña)</span>
+            </ButtonLink>
+          </div>
         </Reveal>
       </div>
     </Section>

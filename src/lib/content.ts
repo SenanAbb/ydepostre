@@ -24,6 +24,8 @@ import decorando from "@/assets/img/chef/decorando.webp";
 import cajas from "@/assets/img/chef/cajas.webp";
 
 /** Instagram de la pastelera. */
+/** Menú de postres de la clienta (sitio externo, solo para ver: los pedidos NO se hacen ahí, van por WhatsApp). */
+export const POSTRES_MENU = { url: "https://ydepostrebqto.ola.click/products/?type=read", label: "Ver el menú de postres" } as const;
 export const INSTAGRAM = { url: "https://www.instagram.com/ydepostre.bqto/", handle: "@ydepostre.bqto" } as const;
 
 /** Secciones de la navegación (id = ancla en la página). */

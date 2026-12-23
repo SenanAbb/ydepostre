@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
 import { PageTransition } from "@/components/motion/PageTransition";
 import { Reveal } from "@/components/motion/Reveal";
 import { Inside } from "@/components/recetario/Inside";
 import { PagesSection } from "@/components/recetario/PageStrip";
 import { RecetarioAccess } from "@/components/recetario/RecetarioAccess";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbSchema, recetarioSchema } from "@/components/seo/schema";
 import { RecetarioCard } from "@/components/sections/Recetarios";
 import { RecetarioCover } from "@/components/ui/RecetarioCover";
 import { ResenaCard } from "@/components/ui/ResenaCard";
@@ -22,7 +25,22 @@ export function generateStaticParams(): Params[] {
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await params;
   const r = RECETARIOS.find((x) => x.slug === slug);
-  return r ? { title: `Recetario de ${r.title}`, description: r.blurb } : {};
+  if (!r) return {};
+  const title = `Recetario de ${r.title} en PDF`;
+  const path = `/recetarios/${r.slug}`;
+  return {
+    title,
+    description: r.blurb,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "website",
+      title,
+      description: r.blurb,
+      url: path,
+      images: [{ url: r.cover.src, width: r.cover.width, height: r.cover.height, alt: `Portada del recetario de ${r.title}` }],
+    },
+    twitter: { card: "summary_large_image", title, description: r.blurb, images: [r.cover.src] },
+  };
 }
 
 /**
@@ -30,7 +48,16 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
  * (qué hay dentro, páginas de muestra, reseñas) y compra; quien lo tiene, descarga.
  * PENDIENTE DE BACK: datos reales, acceso verificado en servidor y páginas generadas al publicar desde el admin.
  */
-export default async function RecetarioPage({ params }: { params: Promise<Params> }) {
+export default function RecetarioPage({ params }: { params: Promise<Params> }) {
+  // `params` se lee dentro de <Suspense>: el armazón (cabecera y fondo) sale al instante y el recetario llega después.
+  return (
+    <Suspense fallback={<main id="contenido" data-surface="crema" className="min-h-svh" aria-busy="true" />}>
+      <RecetarioView params={params} />
+    </Suspense>
+  );
+}
+
+async function RecetarioView({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
   const r = RECETARIOS.find((x) => x.slug === slug);
   if (!r) notFound();
@@ -40,6 +67,16 @@ export default async function RecetarioPage({ params }: { params: Promise<Params
 
   return (
     <PageTransition>
+      <JsonLd
+        data={[
+          breadcrumbSchema([
+            { name: "Inicio", path: "/" },
+            { name: "Recetarios", path: "/recetarios" },
+            { name: `Recetario de ${r.title}`, path: `/recetarios/${r.slug}` },
+          ]),
+          recetarioSchema(r),
+        ]}
+      />
       <main id="contenido" data-surface="crema" className="pb-28 pt-[calc(var(--header-h)+2rem)] lg:pb-20 lg:pt-[calc(var(--header-h)+3.5rem)]">
         <div className="wrap">
           <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-x-12 lg:gap-y-0">

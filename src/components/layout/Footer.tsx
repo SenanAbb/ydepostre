@@ -4,8 +4,9 @@ import { Suspense } from "react";
 
 import logo from "@/assets/brand/logotipo-horizontal.svg";
 import { AuthTrigger } from "@/components/auth/AuthTrigger";
-import { InstagramIcon } from "@/components/ui/Icons";
-import { FOOTER_COLS, INSTAGRAM } from "@/lib/content";
+import { InstagramIcon, WhatsAppIcon } from "@/components/ui/Icons";
+import { FOOTER_COLS, INSTAGRAM, POSTRES_MENU } from "@/lib/content";
+import { WHATSAPP, whatsappUrl } from "@/lib/site";
 
 import { CopyrightYear } from "./CopyrightYear";
 
@@ -30,6 +31,25 @@ export function Footer() {
             >
               <InstagramIcon className="size-5" />
               {INSTAGRAM.handle}
+              <span className="sr-only">(se abre en otra pestaña)</span>
+            </a>
+            <a
+              href={whatsappUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-11 w-fit items-center gap-2 text-[0.95rem] text-rosa-200 transition-colors hover:text-white"
+            >
+              <WhatsAppIcon className="size-5" />
+              {WHATSAPP.display ?? "Escríbenos por WhatsApp"}
+              <span className="sr-only">(WhatsApp, se abre en otra pestaña)</span>
+            </a>
+            <a
+              href={POSTRES_MENU.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex min-h-11 w-fit items-center text-[0.95rem] text-rosa-200 underline-offset-2 transition-colors hover:text-white hover:underline"
+            >
+              {POSTRES_MENU.label}
               <span className="sr-only">(se abre en otra pestaña)</span>
             </a>
           </div>

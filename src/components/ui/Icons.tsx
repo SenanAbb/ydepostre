@@ -122,6 +122,14 @@ export function InstagramIcon(p: P) {
     </svg>
   );
 }
+export function WhatsAppIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <path d="M4 20l1.3-4.3A8.2 8.2 0 1 1 8.5 19z" />
+      <path d="M9.2 8.6c.2 2.4 2.9 5.2 5.5 5.6l1.2-1.2-1.9-1-.8.7c-.9-.4-1.8-1.3-2.2-2.2l.7-.8-1-1.9z" />
+    </svg>
+  );
+}
 export function HomeIcon(p: P) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>

@@ -15,8 +15,11 @@ import { ACCOUNT_NAV, NAV } from "@/lib/content";
 
 import { isActive } from "./navigation";
 import { UserMenu } from "./UserMenu";
+import { WhatsAppHelp } from "./WhatsAppHelp";
 
 const NAV_IDS: readonly string[] = NAV.map((n) => n.id);
+/** Barra de escritorio: lo esencial. "Novedades" (newsletter) queda en el menú móvil y en el pie para no saturarla. */
+const BAR_NAV = NAV.filter((n) => n.id !== "news");
 
 /**
  * Cabecera fija. Escritorio: enlaces + acciones. Móvil/tablet: logo + botón de menú
@@ -55,6 +58,14 @@ export function Header() {
     return () => io.disconnect();
   }, []);
 
+  /** El logo lleva al principio: si ya estamos en la portada, sube suave y limpia el ancla de la URL. */
+  const goTop = (e: React.MouseEvent) => {
+    if (pathname !== "/") return;
+    e.preventDefault();
+    window.history.replaceState(null, "", "/");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const openMenu = () => {
     dialogRef.current?.showModal();
     setOpen(true);
@@ -72,12 +83,12 @@ export function Header() {
       className="site-header fixed inset-x-0 top-0 z-50"
       style={{ viewTransitionName: "site-header" }}
     >
-      <div className="wrap flex h-(--header-h) items-center justify-between gap-6">
-        <Link href="/" aria-label="¿Y de Postre? — inicio" className="flex min-h-11 shrink-0 items-center">
+      <div className="wrap flex h-(--header-h) items-center justify-between gap-4 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <Link href="/" aria-label="¿Y de Postre? — inicio" className="flex min-h-11 shrink-0 items-center lg:justify-self-start" onClick={goTop}>
           <Image src={logo} alt="" priority className="h-9 w-auto lg:h-10" />
         </Link>
 
-        <nav aria-label="Principal" className="hidden items-center gap-7 lg:flex">
+        <nav aria-label="Principal" className="hidden items-center gap-5 whitespace-nowrap lg:flex xl:gap-7">
           {user
             ? ACCOUNT_NAV.filter((item) => item.top).map((item) => (
                 <Link
@@ -89,7 +100,7 @@ export function Header() {
                   {item.label}
                 </Link>
               ))
-            : NAV.map((item) => (
+            : BAR_NAV.map((item) => (
                 <a
                   key={item.id}
                   href={`/#${item.id}`}
@@ -101,23 +112,23 @@ export function Header() {
               ))}
         </nav>
 
-        <div className={cn("hidden items-center gap-3 lg:flex", !ready && "invisible")}>
-          {user ? (
-            <UserMenu />
-          ) : (
-            <>
-              <Button variant="ghost" className="min-h-11 px-5 py-2 text-[0.95rem]" onClick={() => openAuth("login")}>
+        <div className="hidden items-center gap-3 lg:flex lg:justify-self-end">
+          <WhatsAppHelp />
+          <div className={cn("flex items-center gap-3", !ready && "invisible")}>
+            {user ? (
+              <UserMenu />
+            ) : (
+              <Button variant="sell" className="min-h-11 px-6 py-2 text-[0.95rem]" onClick={() => openAuth("login")}>
                 Entrar
               </Button>
-              <Button variant="sell" className="min-h-11 px-5 py-2 text-[0.95rem]" onClick={() => openAuth("register")}>
-                Crear cuenta
-              </Button>
-            </>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Móvil/tablet. Con sesión: avatar (la navegación va en la barra inferior). Sin sesión: "Entrar" siempre a la vista + menú */}
-        <div className={cn("flex items-center gap-1 lg:hidden", !ready && "invisible")}>
+        <div className="flex items-center gap-1 lg:hidden">
+          <WhatsAppHelp className="mr-1" />
+          <div className={cn("flex items-center gap-1", !ready && "invisible")}>
           {user ? (
             <Link
               href="/mi-perfil"
@@ -145,6 +156,7 @@ export function Header() {
               </button>
             </>
           )}
+          </div>
         </div>
       </div>
 

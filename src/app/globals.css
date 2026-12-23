@@ -153,11 +153,8 @@
   html {
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: calc(var(--header-h) + 0.5rem);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    html {
-      scroll-behavior: smooth;
-    }
+    /* Desplazamiento suave siempre (decisión de producto: los saltos de ancla "a golpe" se sienten bruscos). */
+    scroll-behavior: smooth;
   }
   body {
     font-family: var(--font-body);

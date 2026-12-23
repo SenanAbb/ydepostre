@@ -4,7 +4,8 @@ import { AccountGate } from "@/components/auth/AccountGate";
 import { ProfileCard } from "@/components/auth/ProfileCard";
 import { PageShell } from "@/components/ui/PageShell";
 
-export const metadata: Metadata = { title: "Mi perfil" };
+/** Zona privada: sin valor para buscadores. */
+export const metadata: Metadata = { title: "Mi perfil", robots: { index: false, follow: false } };
 
 export default function MiPerfilPage() {
   return (

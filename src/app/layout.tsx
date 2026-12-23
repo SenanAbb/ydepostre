@@ -8,6 +8,7 @@ import { NoticeProvider } from "@/components/ui/Notice";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { SITE } from "@/lib/site";
 
 import "./globals.css";
 
@@ -27,18 +28,26 @@ const pacifico = localFont({
   display: "swap",
 });
 
-const description =
-  "Recetarios en PDF de postres artesanales. Tradición de familia, paso a paso, para que te salgan como en casa.";
-
 export const metadata: Metadata = {
-  title: { default: "¿Y de Postre? — Recetarios artesanales en PDF", template: "%s · ¿Y de Postre?" },
-  description,
+  metadataBase: new URL(SITE.url),
+  title: { default: SITE.title, template: `%s · ${SITE.name}` },
+  description: SITE.description,
+  applicationName: SITE.name,
+  category: "food",
+  alternates: { canonical: "./" },
   openGraph: {
-    title: "¿Y de Postre? — Recetarios artesanales en PDF",
-    description,
-    locale: "es_ES",
+    siteName: SITE.name,
+    title: SITE.title,
+    description: SITE.description,
+    locale: SITE.ogLocale,
+    alternateLocale: [...SITE.ogAlternateLocales],
     type: "website",
+    url: "./",
   },
+  twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  formatDetection: { telephone: false, email: false, address: false },
+  verification: SITE.googleVerification ? { google: SITE.googleVerification } : undefined,
 };
 
 export const viewport: Viewport = {
@@ -52,7 +61,7 @@ const jsFlag = `document.documentElement.classList.add("js")`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es" className={`${montserrat.variable} ${pacifico.variable}`} suppressHydrationWarning>
+    <html lang={SITE.lang} data-scroll-behavior="smooth" className={`${montserrat.variable} ${pacifico.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: jsFlag }} />
       </head>

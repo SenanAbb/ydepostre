@@ -5,6 +5,8 @@ import { Newsletter } from "@/components/sections/Newsletter";
 import { Recetarios } from "@/components/sections/Recetarios";
 import { Resenas } from "@/components/sections/Resenas";
 import { SobreMi } from "@/components/sections/SobreMi";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { siteSchema } from "@/components/seo/schema";
 import { PageTransition } from "@/components/motion/PageTransition";
 
 /**
@@ -14,6 +16,7 @@ import { PageTransition } from "@/components/motion/PageTransition";
 export default function Home() {
   return (
     <PageTransition>
+      <JsonLd data={siteSchema()} />
       <main id="contenido">
         <Hero />
         <Recetarios />
