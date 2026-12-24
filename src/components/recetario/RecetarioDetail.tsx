@@ -1,3 +1,6 @@
+import Link from "next/link";
+
+import { ChevronIcon } from "@/components/ui/Icons";
 import { Reveal } from "@/components/motion/Reveal";
 import { RecetarioCard } from "@/components/sections/Recetarios";
 import { RecetarioCover } from "@/components/ui/RecetarioCover";
@@ -8,6 +11,7 @@ import type { Recetario, Resena } from "@/lib/content";
 import { fmtRating } from "@/lib/format";
 
 import { Inside } from "./Inside";
+import { PageDecor } from "@/components/ui/PageDecor";
 import { PagesSection } from "./PageStrip";
 import { RecetarioAccess } from "./RecetarioAccess";
 
@@ -18,7 +22,17 @@ import { RecetarioAccess } from "./RecetarioAccess";
 export function RecetarioDetail({ r, reviews, others, preview = false }: { r: Recetario; reviews: Resena[]; others: Recetario[]; preview?: boolean }) {
   return (
   <main id="contenido" data-surface="crema" className="relative pb-28 pt-[calc(var(--header-h)+2rem)] lg:pb-20 lg:pt-[calc(var(--header-h)+3.5rem)]">
+    <PageDecor seed={53} />
     <div className="wrap">
+      {preview ? null : (
+        <Link
+          href="/recetarios"
+          className="mb-5 -ml-2 inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-sm font-semibold text-cobalt hover:underline"
+        >
+          <ChevronIcon className="size-4 rotate-180" />
+          Ver todos los recetarios
+        </Link>
+      )}
       <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-x-12 lg:gap-y-0">
         <div className="enter relative overflow-hidden rounded-3xl shadow-[var(--shadow-card)]">
           <RecetarioCover r={r} sizes="(min-width: 1024px) 16rem, 12rem" className="aspect-[4/3]" />

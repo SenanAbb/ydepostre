@@ -19,6 +19,8 @@ type Props = {
   seed?: number;
   /** Proporción ancho/alto aproximada de la sección en escritorio (para medir la distancia en vertical). */
   aspect?: number;
+  /** Multiplica el tamaño de las piezas sin cambiar la distancia entre ellas (más aire entre piezas pequeñas). Por defecto 1. */
+  scale?: number;
   /** Zona sin piezas, en % (x, y, ancho, alto), p. ej. para no taparle nada a un texto. */
   keepClear?: { x: number; y: number; w: number; h: number };
   className?: string;
@@ -40,14 +42,14 @@ type Piece = { x: number; y: number; shape: number; rot: number; depth: (typeof 
  * sección): la composición escala con la pantalla sin deformarse. Las piezas quedan siempre enteras dentro de la
  * sección en vertical (los bordes entre secciones no las cortan); por los lados sí pueden asomar y recortarse.
  */
-function place({ count, spacing, seed, aspect, keepClear }: Required<Pick<Props, "count" | "spacing" | "seed" | "aspect">> & Pick<Props, "keepClear">): Piece[] {
+function place({ count, spacing, seed, aspect, scale, keepClear }: Required<Pick<Props, "count" | "spacing" | "seed" | "aspect" | "scale">> & Pick<Props, "keepClear">): Piece[] {
   const rnd = seeded(seed);
   const pieces: Piece[] = [];
   for (let attempt = 0; attempt < count * 60 && pieces.length < count; attempt++) {
     const depth = DEPTHS[Math.floor(rnd() * DEPTHS.length)];
     // Margen vertical (en % de la altura) para que la pieza entera quepa y no la corte el borde de la sección.
     // 1 cqw equivale a `aspect` % de la altura de la sección.
-    const margin = spacing * depth.size * 0.72 * aspect;
+    const margin = spacing * depth.size * scale * 0.72 * aspect;
     if (margin >= 48) continue;
     const x = 2 + rnd() * 96;
     const y = margin + rnd() * (100 - 2 * margin);
@@ -66,17 +68,17 @@ function place({ count, spacing, seed, aspect, keepClear }: Required<Pick<Props,
   return pieces;
 }
 
-export function Scatter({ tone, count = 18, spacing = 14, seed = 1, aspect = 1.6, keepClear, className }: Props) {
+export function Scatter({ tone, count = 18, spacing = 14, seed = 1, aspect = 1.6, scale = 1, keepClear, className }: Props) {
   const visit = useVisitSeed();
   // Sin semilla de visita (servidor/hidratación) no se pinta nada: es decoración y aparece con un fundido.
   if (visit === null) return null;
   // `seed` de cada sección se mezcla con la de la visita: cada sección distinta, cada visita distinta.
-  const pieces = place({ count, spacing, seed: (visit * 31 + seed * 7919) % 4294967296, aspect, keepClear });
+  const pieces = place({ count, spacing, seed: (visit * 31 + seed * 7919) % 4294967296, aspect, scale, keepClear });
   return (
     <div className={`scatter ${className ?? ""}`} data-tone={tone} aria-hidden="true">
       {pieces.map((p, i) => {
         const { w, h } = SHAPES[p.shape];
-        const long = spacing * p.depth.size; // lado largo, en cqw
+        const long = spacing * p.depth.size * scale; // lado largo, en cqw
         const width = w >= h ? long : (long * w) / h;
         const height = w >= h ? (long * h) / w : long;
         const style = {
