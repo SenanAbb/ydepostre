@@ -9,6 +9,7 @@ import { TextField } from "@/components/ui/Field";
 import { FormError } from "@/components/ui/FormError";
 import { sendJson } from "@/lib/api-client";
 
+import { AdminPageHeader } from "../ui";
 import { RecetariosTable } from "./RecetariosTable";
 import { useAdminRecetarios } from "./useAdminRecetarios";
 
@@ -34,13 +35,10 @@ export function RecetariosAdmin() {
   }
 
   return (
-    <section aria-labelledby="recetarios-admin-title" className="card p-5 sm:p-7">
-      <h2 id="recetarios-admin-title" className="text-h3 font-bold text-cobalt">
-        Recetarios
-      </h2>
-      <p className="mt-1.5 text-[0.95rem] text-ink-soft">Crea, edita y publica los recetarios. Los destacados salen primero en la portada.</p>
+    <section aria-labelledby="recetarios-admin-title">
+      <AdminPageHeader id="recetarios-admin-title" title="Recetarios" description="Crea, edita y publica los recetarios. Los destacados salen primero en la portada." />
 
-      <form onSubmit={create} className="mt-5 flex flex-wrap items-start gap-2">
+      <form onSubmit={create} className="panel flex flex-wrap items-start gap-3 p-4 sm:p-5">
         <div className="min-w-0 flex-1 basis-56">
           <TextField label="Título del recetario nuevo" name="title" maxLength={120} placeholder="Ej.: Quesillos" value={title} onChange={(e) => setTitle(e.target.value)} />
         </div>
@@ -50,13 +48,13 @@ export function RecetariosAdmin() {
       </form>
       <FormError message={formError} />
 
-      <div className="mt-6" aria-live="polite">
+      <div className="mt-5" aria-live="polite">
         {error ? (
-          <p role="alert" className="text-magenta">No se han podido cargar los recetarios.</p>
+          <p role="alert" className="panel px-5 py-8 text-center text-magenta">No se han podido cargar los recetarios.</p>
         ) : !data ? (
           <ListSkeleton rows={3} label="Cargando recetarios…" />
         ) : data.length === 0 ? (
-          <p className="rounded-2xl bg-rosa-200/50 p-4 text-cobalt">Aún no hay recetarios. Crea el primero arriba.</p>
+          <p className="panel px-5 py-10 text-center text-ink-soft">Aún no hay recetarios. Crea el primero arriba.</p>
         ) : (
           <RecetariosTable recetarios={data} />
         )}

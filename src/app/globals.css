@@ -375,6 +375,15 @@
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-card);
   }
+  /* Panel de administración: superficie plana y sobria (sin sombra ni radio de marca) para datos densos. */
+  .panel {
+    background: var(--color-crema-50);
+    border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+    border-radius: 1rem;
+  }
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
   @media (hover: hover) {
     .card-lift {
       transition:

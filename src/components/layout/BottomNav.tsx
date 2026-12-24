@@ -7,6 +7,9 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { useSession } from "@/components/auth/SessionProvider";
 import { useConsent } from "@/components/consent/ConsentProvider";
 import { isActive, NAV_ICONS } from "./navigation";
+import { PendingDot } from "@/components/ui/PendingDot";
+import { useStaffUnread } from "@/components/admin/useStaffUnread";
+import { ADMIN_NAV_ITEM } from "@/lib/content";
 import { useAccountNav } from "./useAccountNav";
 
 const HINT_KEY = "ydp_tabbar_hint";
@@ -55,6 +58,7 @@ export function BottomNav() {
   const { user } = useSession();
   const pathname = usePathname();
   const items = useAccountNav();
+  const staffUnread = useStaffUnread();
   if (!user) return null;
 
   const activeIndex = items.findIndex((item) => isActive(pathname, item.href));
@@ -72,8 +76,9 @@ export function BottomNav() {
             return (
               <li key={item.href} className="flex-1">
                 <Link href={item.href} aria-current={isActive(pathname, item.href) ? "page" : undefined} className="tabbar-item">
-                  <span className="tabbar-icon">
+                  <span className="tabbar-icon relative">
                     <Icon className="size-6" />
+                    {item.href === ADMIN_NAV_ITEM.href && staffUnread > 0 ? <PendingDot className="-right-1 -top-0.5" /> : null}
                   </span>
                   <span className="tabbar-label">{item.short}</span>
                 </Link>

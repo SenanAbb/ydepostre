@@ -6,10 +6,10 @@ import { useSession } from "@/components/auth/SessionProvider";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/Field";
 import { ListSkeleton } from "@/components/ui/Skeleton";
-import { cn } from "@/lib/cn";
 import { assignableRoles, ROLE_LABELS } from "@/lib/auth/roles";
 
 import { UserManageModal } from "./UserManageModal";
+import { AdminPageHeader, FilterPanel, Pill } from "./ui";
 import { formatDate, userFullName } from "./user-format";
 import { useAdminUsers, type AdminUser, type UserFilters } from "./useAdminUsers";
 
@@ -51,14 +51,12 @@ export function UsersAdmin() {
   }
 
   return (
-    <section aria-labelledby="users-title" className="card p-5 sm:p-7">
-      <h2 id="users-title" className="text-h3 font-bold text-cobalt">
-        Usuarios
-      </h2>
-      <p className="mt-1.5 text-[0.95rem] text-ink-soft">Busca una cuenta para cambiarle el rol o bloquearla.</p>
+    <section aria-labelledby="users-title">
+      <AdminPageHeader id="users-title" title="Usuarios" description="Busca una cuenta para cambiarle el rol o bloquearla." />
 
-      <form onSubmit={apply} role="search" className="mt-5 grid gap-2 sm:grid-cols-2">
-        <div className="sm:col-span-2">
+      <FilterPanel activeCount={[filters.q, filters.role, filters.status !== "all" ? filters.status : ""].filter(Boolean).length}>
+      <form onSubmit={apply} role="search" className="grid gap-3 p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
+        <div className="sm:col-span-2 lg:col-span-1">
           <TextField label="Buscar" name="q" type="search" placeholder="Nombre, apellidos o correo" maxLength={80} value={draft.q} onChange={(e) => setDraft({ ...draft, q: e.target.value })} />
         </div>
         <label className="text-sm font-semibold text-cobalt">
@@ -82,46 +80,65 @@ export function UsersAdmin() {
             ))}
           </select>
         </label>
-        <Button type="submit" variant="primary" className="sm:col-span-2">
+        <Button type="submit" variant="primary" className="sm:col-span-2 lg:col-span-1">
           Buscar
         </Button>
       </form>
+      </FilterPanel>
 
       <div className="mt-6" aria-live="polite">
         {error ? (
-          <p role="alert" className="text-magenta">No se han podido cargar las cuentas.</p>
+          <p role="alert" className="panel px-5 py-8 text-center text-magenta">No se han podido cargar las cuentas.</p>
         ) : !data ? (
           <ListSkeleton rows={5} label="Cargando cuentas…" />
         ) : data.users.length === 0 ? (
-          <p className="rounded-2xl bg-rosa-200/50 p-4 text-cobalt">No hay cuentas con esos filtros.</p>
+          <p className="panel px-5 py-10 text-center text-ink-soft">No hay cuentas con esos filtros.</p>
         ) : (
           <>
-            <p className="mb-3 text-sm text-ink-soft">
+            <p className="tnum mb-3 text-sm text-ink-soft">
               {data.total} cuenta{data.total === 1 ? "" : "s"} · página {filters.page} de {pages}
             </p>
-            <ul className="divide-y divide-ink/10">
-              {data.users.map((u) => (
-                <li key={u.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3 first:pt-0">
-                  <div className="min-w-0">
-                    <p className="font-bold text-cobalt">{u.anonymized ? "Cuenta eliminada" : userFullName(u)}</p>
-                    {u.anonymized ? null : <p className="break-all text-sm text-ink-soft">{u.email}</p>}
-                    <p className="text-sm text-ink-soft">Alta el {formatDate(u.createdAt)}</p>
-                    <p className="mt-1.5 flex flex-wrap gap-1.5">
-                      {badges(u).map((b) => (
-                        <span key={b.label} className={cn("rounded-full px-2.5 py-0.5 text-[0.8rem] font-semibold", b.tone)}>
-                          {b.label}
+            <div className="panel overflow-hidden">
+              <table className="block w-full text-left md:table">
+                <caption className="sr-only">Cuentas</caption>
+                <thead className="hidden bg-ink/5 md:table-header-group">
+                  <tr className="text-xs font-bold uppercase tracking-wider text-ink-soft">
+                    <th scope="col" className="px-5 py-3">Cuenta</th>
+                    <th scope="col" className="px-3 py-3">Estado</th>
+                    <th scope="col" className="px-3 py-3">Alta</th>
+                    <th scope="col" className="px-3 py-3">Último acceso</th>
+                    <th scope="col" className="px-5 py-3"><span className="sr-only">Acciones</span></th>
+                  </tr>
+                </thead>
+                <tbody className="block divide-y divide-ink/10 md:table-row-group">
+                  {data.users.map((u) => (
+                    <tr key={u.id} className="grid gap-2 p-4 md:table-row md:p-0 [@media(hover:hover)]:md:hover:bg-ink/5">
+                      <td className="min-w-0 md:px-5 md:py-4">
+                        <p className="font-bold text-cobalt">{u.anonymized ? "Cuenta eliminada" : userFullName(u)}</p>
+                        {u.anonymized ? null : <p className="break-all text-sm text-ink-soft">{u.email}</p>}
+                      </td>
+                      <td className="md:px-3 md:py-4">
+                        <span className="flex flex-wrap gap-1.5">
+                          {badges(u).map((b) => (
+                            <Pill key={b.label} tone={b.tone}>{b.label}</Pill>
+                          ))}
+                          {badges(u).length === 0 ? <span className="text-sm text-ink-soft">Activa</span> : null}
                         </span>
-                      ))}
-                    </p>
-                  </div>
-                  {u.anonymized ? null : (
-                    <Button variant="ghost" onClick={() => setSelected(u)}>
-                      Gestionar
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
+                      </td>
+                      <td className="tnum text-sm text-ink-soft md:px-3 md:py-4"><span className="md:hidden">Alta el </span>{formatDate(u.createdAt)}</td>
+                      <td className="tnum text-sm text-ink-soft md:px-3 md:py-4"><span className="md:hidden">Último acceso: </span>{u.lastLoginAt ? formatDate(u.lastLoginAt) : "Nunca"}</td>
+                      <td className="md:px-5 md:py-4 md:text-right">
+                        {u.anonymized ? null : (
+                          <Button variant="ghost" onClick={() => setSelected(u)}>
+                            Gestionar
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
             {pages > 1 ? (
               <nav aria-label="Paginación" className="mt-4 flex items-center justify-between gap-2">
                 <Button variant="ghost" disabled={filters.page <= 1} onClick={() => setFilters({ ...filters, page: filters.page - 1 })}>

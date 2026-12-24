@@ -218,3 +218,22 @@ export function ShieldIcon(p: P) {
     </svg>
   );
 }
+
+export function BellIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <path d="M6 16.5V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z" />
+      <path d="M10 21h4" />
+    </svg>
+  );
+}
+export function GridIcon(p: P) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" {...ui} {...p}>
+      <rect x="3.500" y="3.500" width="7" height="7" rx="2" />
+      <rect x="13.500" y="3.500" width="7" height="7" rx="2" />
+      <rect x="3.500" y="13.500" width="7" height="7" rx="2" />
+      <rect x="13.500" y="13.500" width="7" height="7" rx="2" />
+    </svg>
+  );
+}

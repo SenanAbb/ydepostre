@@ -303,9 +303,75 @@ model RecetarioAccess {
   source      String
   grantedBy   String?  @map("granted_by") @db.Uuid
   note        String?
+  paymentId   String?  @map("payment_id") @db.Uuid
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
   @@unique([userId, recetarioId])
   @@index([recetarioId])
   @@map("recetario_access")
+}
+
+/// Aviso del centro de notificaciones. audience 'staff' = todos los admin (userId null); 'user' = solo ese usuario.
+model Notification {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  audience  String
+  userId    String?  @map("user_id") @db.Uuid
+  kind      String
+  severity  String   @default("info")
+  title     String
+  body      String?
+  href      String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  reads NotificationRead[]
+
+  @@index([audience, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+/// Lectura de un aviso por una persona concreta.
+model NotificationRead {
+  notificationId String       @map("notification_id") @db.Uuid
+  userId         String       @map("user_id") @db.Uuid
+  readAt         DateTime     @default(now()) @map("read_at") @db.Timestamptz(6)
+  notification   Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+
+  @@id([notificationId, userId])
+  @@map("notification_reads")
+}
+
+/// Intento de pago (o desbloqueo) de un recetario. Ver migración 0019.
+model Payment {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  recetarioId       String    @map("recetario_id") @db.Uuid
+  versionId         String    @map("version_id") @db.Uuid
+  kind              String    @default("purchase")
+  provider          String
+  status            String    @default("pending")
+  currency          String
+  amountCents       Int       @map("amount_cents")
+  baseUsdCents      Int       @map("base_usd_cents")
+  fxRate            Decimal   @default(1) @map("fx_rate") @db.Decimal(14, 6)
+  providerRef       String?   @unique @map("provider_ref")
+  method            String?
+  receiptUrl        String?   @map("receipt_url")
+  invoiceNumber     BigInt?   @unique @map("invoice_number")
+  failureReason     String?   @map("failure_reason")
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  paidAt            DateTime? @map("paid_at") @db.Timestamptz(6)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, createdAt(sort: Desc)])
+  @@map("payments")
+}
+
+/// Última tasa USD → moneda conocida (caché y respaldo de la API de tasas).
+model ExchangeRate {
+  currency  String   @id
+  perUsd    Decimal  @map("per_usd") @db.Decimal(14, 6)
+  source    String
+  fetchedAt DateTime @default(now()) @map("fetched_at") @db.Timestamptz(6)
+
+  @@map("exchange_rates")
 }

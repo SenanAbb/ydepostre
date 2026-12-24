@@ -1,22 +1,22 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
-import { AdminSidebar } from "@/components/admin/AdminSidebar";
+import { AdminBand } from "@/components/admin/AdminBand";
 import { AdminGate } from "@/components/admin/AdminGate";
-import { PageShell } from "@/components/ui/PageShell";
+import { AdminNav } from "@/components/admin/AdminNav";
+import { ADMIN_WIDTH, AdminShell } from "@/components/admin/AdminShell";
 
 /** Zona privada del equipo: sin valor para buscadores. */
 export const metadata: Metadata = { title: { default: "Administración", template: "%s · Administración" }, robots: { index: false, follow: false } };
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <PageShell eyebrow="Administración" title={<>Panel de <span className="script">administración</span></>} lead="Gestión de la tienda y de las cuentas.">
+    <AdminShell>
       <AdminGate>
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] lg:items-start lg:gap-10">
-          <AdminSidebar />
-          <div className="min-w-0 max-w-[48rem]">{children}</div>
-        </div>
+        <AdminBand />
+        <AdminNav />
+        <div className={`${ADMIN_WIDTH} min-w-0 pb-20 pt-8 sm:pt-10`}>{children}</div>
       </AdminGate>
-    </PageShell>
+    </AdminShell>
   );
 }

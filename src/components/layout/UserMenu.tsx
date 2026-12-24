@@ -6,6 +6,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useSession } from "@/components/auth/SessionProvider";
 import { isAdmin } from "@/lib/auth/roles";
 import { cn } from "@/lib/cn";
+import { PendingDot } from "@/components/ui/PendingDot";
+import { useStaffUnread } from "@/components/admin/useStaffUnread";
 import { ADMIN_NAV_ITEM } from "@/lib/content";
 
 /**
@@ -18,6 +20,7 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const menuId = useId();
+  const staffUnread = useStaffUnread();
 
   useEffect(() => {
     if (!open) return;
@@ -50,8 +53,9 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
           compact ? "pr-1" : "pr-3",
         )}
       >
-        <span aria-hidden="true" className="grid size-9 place-items-center rounded-full bg-cobalt font-bold text-crema-50">
+        <span aria-hidden="true" className="relative grid size-9 place-items-center rounded-full bg-cobalt font-bold text-crema-50">
           {user.name.charAt(0).toUpperCase()}
+          {compact && staffUnread > 0 && !open ? <PendingDot className="-right-0.5 -top-0.5" /> : null}
         </span>
         {compact ? null : user.name}
       </button>
@@ -70,6 +74,7 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
           {compact && isAdmin(user.role) ? (
             <Link href={ADMIN_NAV_ITEM.href} onClick={() => setOpen(false)} className={item}>
               Administración
+              {staffUnread > 0 ? <span aria-hidden="true" className="ml-2 size-2.5 rounded-full bg-magenta" /> : null}
             </Link>
           ) : null}
           <Link href="/mi-cuenta" onClick={() => setOpen(false)} className={item}>

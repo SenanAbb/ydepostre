@@ -8,7 +8,7 @@ import { Modal } from "@/components/ui/Modal";
 import { useNotice } from "@/components/ui/Notice";
 import { sendJson } from "@/lib/api-client";
 
-import { announceDeletionChange } from "./deletion-events";
+import { announceDeletionChange } from "./admin-events";
 
 export type ResolveTarget = { requestId: string; who: string; action: "complete" | "reject" };
 

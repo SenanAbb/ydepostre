@@ -1,0 +1,37 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+
+import { DELETION_CHANGED, NOTIFICATIONS_CHANGED } from "./admin-events";
+import { useApiResource } from "./useApiResource";
+
+/**
+ * Contadores de la barra del panel: solicitudes de eliminación pendientes y avisos sin leer (`null` mientras cargan).
+ * Se actualizan al navegar y cuando una pantalla anuncia un cambio.
+ */
+export function useAdminBadges() {
+  const deletions = useApiResource<{ pending: number }>("/api/admin/deletion-requests/count");
+  const notifications = useApiResource<{ unread: number }>("/api/admin/notifications/count");
+  const pathname = usePathname();
+  const lastPath = useRef<string | null>(null);
+  const { reload: reloadDeletions } = deletions;
+  const { reload: reloadNotifications } = notifications;
+
+  useEffect(() => {
+    // La primera carga ya la hace cada recurso; después, recarga al cambiar de ruta.
+    if (lastPath.current !== null && lastPath.current !== pathname) {
+      void reloadDeletions();
+      void reloadNotifications();
+    }
+    lastPath.current = pathname;
+    window.addEventListener(DELETION_CHANGED, reloadDeletions);
+    window.addEventListener(NOTIFICATIONS_CHANGED, reloadNotifications);
+    return () => {
+      window.removeEventListener(DELETION_CHANGED, reloadDeletions);
+      window.removeEventListener(NOTIFICATIONS_CHANGED, reloadNotifications);
+    };
+  }, [pathname, reloadDeletions, reloadNotifications]);
+
+  return { deletions: deletions.data?.pending ?? 0, unread: notifications.data?.unread ?? 0 };
+}

@@ -1,6 +1,6 @@
 import type { ComponentType, SVGProps } from "react";
 
-import { AlertIcon, BookIcon, CardIcon, FileIcon, HomeIcon, LockIcon, MailIcon, ShieldIcon, SunIcon, UserIcon } from "@/components/ui/Icons";
+import { AlertIcon, BellIcon, BookIcon, CardIcon, FileIcon, GridIcon, HomeIcon, LockIcon, MailIcon, ShieldIcon, SunIcon, UserIcon } from "@/components/ui/Icons";
 
 type IconComponent = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -16,6 +16,8 @@ export const NAV_ICONS: Record<string, IconComponent> = {
   alert: AlertIcon,
   shield: ShieldIcon,
   sun: SunIcon,
+  bell: BellIcon,
+  grid: GridIcon,
 };
 
 /** ¿La ruta actual pertenece a este enlace? Inicio solo coincide exacto. */

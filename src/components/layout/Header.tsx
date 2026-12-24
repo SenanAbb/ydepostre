@@ -14,6 +14,8 @@ import { cn } from "@/lib/cn";
 import { NAV } from "@/lib/content";
 
 import { isActive } from "./navigation";
+import { useStaffUnread } from "@/components/admin/useStaffUnread";
+import { ADMIN_NAV_ITEM } from "@/lib/content";
 import { useAccountNav } from "./useAccountNav";
 import { UserMenu } from "./UserMenu";
 import { WhatsAppHelp } from "./WhatsAppHelp";
@@ -36,6 +38,7 @@ export function Header() {
   const { openAuth } = useAuthModal();
   const { user, ready } = useSession();
   const accountNav = useAccountNav();
+  const staffUnread = useStaffUnread();
   const pathname = usePathname();
 
   useEffect(() => {
@@ -100,6 +103,12 @@ export function Header() {
                   aria-current={isActive(pathname, item.href) ? "page" : undefined}
                 >
                   {item.label}
+                  {item.href === ADMIN_NAV_ITEM.href && staffUnread > 0 ? (
+                    <span className="tnum ml-2 inline-grid min-w-5 place-items-center rounded-full bg-magenta px-1.5 align-[0.1em] text-[0.72rem] font-bold leading-5 text-white">
+                      <span className="sr-only">Avisos pendientes: </span>
+                      {staffUnread > 99 ? "99+" : staffUnread}
+                    </span>
+                  ) : null}
                 </Link>
               ))
             : BAR_NAV.map((item) => (

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { ListSkeleton } from "@/components/ui/Skeleton";
 import { cn } from "@/lib/cn";
 
+import { AdminPageHeader, Pill } from "./ui";
 import { DeletionResolveModal, type ResolveTarget } from "./DeletionResolveModal";
 import { useDeletionRequests, type DeletionRequest } from "./useDeletionRequests";
 
@@ -31,28 +32,35 @@ export function DeletionRequests() {
 
   return (
     <div className="grid gap-6">
-      <section aria-labelledby="deletion-title" className="card p-5 sm:p-7">
-        <h2 id="deletion-title" className="text-h3 font-bold text-cobalt">
-          Solicitudes de eliminación
-          {pending.length ? <span className="ml-2 inline-grid min-w-7 place-items-center rounded-full bg-magenta px-2 align-middle text-sm leading-7 text-white">{pending.length}</span> : null}
-        </h2>
-        <p className="mt-1.5 text-[0.95rem] text-ink-soft">
-          Hay <strong>30 días</strong> para resolverlas (RGPD). Al eliminar se borran los datos personales y se conservan, anónimos, los pedidos y pagos.
-        </p>
+      <section aria-labelledby="deletion-title">
+        <AdminPageHeader
+          id="deletion-title"
+          title={
+            <>
+              Solicitudes de eliminación
+              {pending.length ? <span className="tnum inline-grid min-w-7 place-items-center rounded-full bg-magenta px-2 text-sm leading-7 text-white">{pending.length}</span> : null}
+            </>
+          }
+          description={
+            <>
+              Hay <strong>30 días</strong> para resolverlas (RGPD). Al eliminar se borran los datos personales y se conservan, anónimos, los pedidos y pagos.
+            </>
+          }
+        />
 
-        <div className="mt-5">
+        <div>
           {error ? (
-            <p role="alert" className="text-magenta">
+            <p role="alert" className="panel px-5 py-8 text-center text-magenta">
               No hemos podido cargar las solicitudes.
             </p>
           ) : requests === null ? (
             <ListSkeleton rows={2} label="Cargando solicitudes…" />
           ) : pending.length === 0 ? (
-            <p className="rounded-2xl bg-rosa-200/50 p-4 text-cobalt">No hay solicitudes pendientes. ¡Todo al día!</p>
+            <p className="panel px-5 py-10 text-center text-ink-soft">No hay solicitudes pendientes. ¡Todo al día!</p>
           ) : (
-            <ul className="grid gap-3">
+            <ul className="grid gap-3 lg:grid-cols-2">
               {pending.map((r) => (
-                <li key={r.id} className="rounded-2xl border border-ink/10 p-4">
+                <li key={r.id} className="panel p-4 sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                     <div className="min-w-0">
                       <p className="font-bold text-cobalt">{who(r)}</p>
@@ -79,16 +87,16 @@ export function DeletionRequests() {
       </section>
 
       {resolved.length ? (
-        <section aria-labelledby="resolved-title" className="card p-5 sm:p-7">
-          <h2 id="resolved-title" className="text-h3 font-bold text-cobalt">
+        <section aria-labelledby="resolved-title">
+          <h2 id="resolved-title" className="mb-3 text-lg font-bold text-cobalt">
             Historial
           </h2>
-          <ul className="mt-4 divide-y divide-ink/10">
+          <ul className="panel divide-y divide-ink/10 overflow-hidden">
             {resolved.map((r) => (
-              <li key={r.id} className="py-3 first:pt-0 last:pb-0">
+              <li key={r.id} className="px-5 py-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="min-w-0 font-semibold text-cobalt">{who(r)}</p>
-                  <p className={cn("rounded-full px-3 py-0.5 text-[0.8rem] font-semibold", STATUS[r.status].tone)}>{STATUS[r.status].label}</p>
+                  <Pill tone={STATUS[r.status].tone}>{STATUS[r.status].label}</Pill>
                 </div>
                 <p className="text-sm text-ink-soft">
                   Pedida el {fmt(r.requestedAt)}

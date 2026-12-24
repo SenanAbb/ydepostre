@@ -63,13 +63,17 @@ export const ADMIN_NAV_ITEM = { href: "/admin", label: "Administración", short:
 /** Acciones destructivas de la cuenta: van aparte, al final del menú y en rojo. */
 export const ACCOUNT_DANGER = { href: "/mi-cuenta/zona-de-peligro", label: "Zona de peligro", icon: "alert" } as const;
 
-/** Secciones del panel de administración. */
+/** Secciones del panel de administración (barra de navegación). `short` es la etiqueta compacta. */
 export const ADMIN_SECTIONS = [
-  { href: "/admin", label: "Resumen", icon: "shield" },
+  { href: "/admin", label: "Resumen", icon: "grid" },
   { href: "/admin/recetarios", label: "Recetarios", icon: "book" },
+  { href: "/admin/pagos", label: "Pagos", icon: "card" },
   { href: "/admin/usuarios", label: "Usuarios", icon: "user" },
-  { href: "/admin/solicitudes-eliminacion", label: "Solicitudes de eliminación", icon: "alert" },
+  { href: "/admin/solicitudes-eliminacion", label: "Eliminaciones", icon: "alert" },
 ] as const;
+
+/** Centro de notificaciones del equipo: va aparte en la barra, en amarillo. */
+export const ADMIN_NOTIFICATIONS = { href: "/admin/notificaciones", label: "Notificaciones", icon: "bell" } as const;
 
 /** PLACEHOLDER-PROD: cifras inventadas, confirmar con la clienta. */
 export const STATS = [
@@ -222,12 +226,3 @@ export const FOOTER_COLS = [
 export type OwnedStatus =
   | { kind: "ready"; via: string }
   | { kind: "verifying"; via: string };
-
-/** PLACEHOLDER-PROD / PENDIENTE DE BACK: bibliotecas de ejemplo por CORREO de las cuentas de prueba (seeds de /db). El back real las leerá de pedidos/accesos. */
-export const MY_RECETARIOS: Record<string, { slug: string; date: string; status: OwnedStatus }[]> = {
-  "test@test.com": [
-    { slug: "cheesecakes", date: "12 nov 2026", status: { kind: "ready", via: "Tarjeta" } },
-    { slug: "quesillos", date: "21 dic 2026", status: { kind: "verifying", via: "Pago Móvil" } },
-    { slug: "pan-de-jamon", date: "2 dic 2026", status: { kind: "ready", via: "Activado por la tienda" } },
-  ],
-};
