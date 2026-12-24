@@ -15,6 +15,13 @@ const MAX_PER_IP_PER_HOUR = 10;
 
 export type SendVerification = "sent" | "cooldown" | "ip_limit";
 
+/** Segundos que faltan para poder pedir otro correo de verificación (0 si ya se puede). */
+export async function resendWaitSeconds(userId: string): Promise<number> {
+  const last = await db.authToken.findFirst({ where: { userId, purpose: "verify_email" }, orderBy: { createdAt: "desc" }, select: { createdAt: true } });
+  if (!last) return 0;
+  return Math.max(0, Math.ceil((last.createdAt.getTime() + RESEND_COOLDOWN_SECONDS * 1000 - Date.now()) / 1000));
+}
+
 /** Emite un token nuevo y envía el correo de verificación. Si el envío falla, borra el token y lanza. */
 export async function sendVerificationEmail(user: { id: string; name: string; email: string }, ip: string | null): Promise<SendVerification> {
   const cooldownStart = since(RESEND_COOLDOWN_SECONDS * 1000);

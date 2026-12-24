@@ -6,8 +6,11 @@ import { INSTAGRAM } from "./content";
  * (ver docs/seo.md). El dominio se fija con NEXT_PUBLIC_SITE_URL; sin ella, en producción sale un dominio de ejemplo
  * (.example está reservado y nunca resuelve) para que nadie publique por error URLs falsas como si fueran reales.
  */
+/** En Vercel, si no se fijó NEXT_PUBLIC_SITE_URL, se usa el dominio del propio despliegue (el de producción, o el de la vista previa). */
+const vercelHost = process.env.VERCEL_ENV === "production" ? (process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL) : process.env.VERCEL_URL;
 const url =
-  process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NODE_ENV === "production" ? "https://ydepostre.example" : "http://localhost:3000");
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (vercelHost ? `https://${vercelHost}` : process.env.NODE_ENV === "production" ? "https://ydepostre.example" : "http://localhost:3000");
 
 export const SITE = {
   name: "¿Y de Postre?",

@@ -23,7 +23,7 @@ type SessionApi = {
   /** Guarda los datos personales de la cuenta actual. */
   updateProfile: (data: PersonData) => Promise<LoginResult>;
   /** Reenvía el correo de verificación de la sesión actual. Devuelve el mensaje para la usuaria. */
-  resendVerification: () => Promise<{ ok: boolean; message: string }>;
+  resendVerification: () => Promise<{ ok: boolean; message: string; retryAfter?: number }>;
   /** Reactiva una cuenta suspendida (con sus credenciales) y entra. */
   reactivate: (email: string, password: string) => Promise<LoginResult>;
   /** Tras suspender o eliminar la cuenta en el servidor: olvida la sesión local y lleva a la home. */
@@ -102,13 +102,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resendVerification = useCallback<SessionApi["resendVerification"]>(async () => {
-    const res = await sendJson<{ status: string }>("/api/auth/resend-verification");
+    const res = await sendJson<{ status: string; retryAfter: number }>("/api/auth/resend-verification");
     if (res.data.status === "already_verified") {
       await refresh();
       return { ok: true, message: "Tu correo ya estaba confirmado." };
     }
-    if (res.ok) return { ok: true, message: "Te hemos enviado un correo nuevo. Revisa también el spam." };
-    return { ok: false, message: res.data.message ?? NETWORK_ERROR };
+    if (res.ok) return { ok: true, message: "Te hemos enviado un correo nuevo. Revisa también el spam.", retryAfter: res.data.retryAfter };
+    return { ok: false, message: res.data.message ?? NETWORK_ERROR, retryAfter: res.data.retryAfter };
   }, [refresh]);
 
   const signIn = useCallback<SessionApi["signIn"]>(
