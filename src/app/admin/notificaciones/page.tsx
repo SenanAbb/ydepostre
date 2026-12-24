@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { NotificationsCenter } from "@/components/admin/NotificationsCenter";
-
-export const metadata: Metadata = { title: "Notificaciones" };
-
+/** El centro de notificaciones es ahora uno solo (Mi cuenta → Notificaciones); esta ruta lleva a su pestaña «Equipo». */
 export default function NotificacionesPage() {
-  return <NotificationsCenter />;
+  redirect("/mi-cuenta/notificaciones?tab=equipo");
 }

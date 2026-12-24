@@ -305,6 +305,9 @@ model RecetarioAccess {
   note        String?
   paymentId   String?  @map("payment_id") @db.Uuid
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  revokedAt    DateTime? @map("revoked_at") @db.Timestamptz(6)
+  revokedBy    String?   @map("revoked_by") @db.Uuid
+  revokeReason String?   @map("revoke_reason")
 
   @@unique([userId, recetarioId])
   @@index([recetarioId])
@@ -360,6 +363,12 @@ model Payment {
   failureReason     String?   @map("failure_reason")
   createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
   paidAt            DateTime? @map("paid_at") @db.Timestamptz(6)
+  reference         String?
+  note              String?
+  proofKey          String?   @map("proof_key")
+  proofType         String?   @map("proof_type")
+  reviewedBy        String?   @map("reviewed_by") @db.Uuid
+  reviewedAt        DateTime? @map("reviewed_at") @db.Timestamptz(6)
 
   @@index([userId, createdAt(sort: Desc)])
   @@index([status, createdAt(sort: Desc)])

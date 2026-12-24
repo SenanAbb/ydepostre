@@ -6,7 +6,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useSession } from "@/components/auth/SessionProvider";
 import { isAdmin } from "@/lib/auth/roles";
 import { cn } from "@/lib/cn";
-import { PendingDot } from "@/components/ui/PendingDot";
 import { useStaffUnread } from "@/components/admin/useStaffUnread";
 import { ADMIN_NAV_ITEM } from "@/lib/content";
 
@@ -55,7 +54,6 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
       >
         <span aria-hidden="true" className="relative grid size-9 place-items-center rounded-full bg-cobalt font-bold text-crema-50">
           {user.name.charAt(0).toUpperCase()}
-          {compact && staffUnread > 0 && !open ? <PendingDot className="-right-0.5 -top-0.5" /> : null}
         </span>
         {compact ? null : user.name}
       </button>

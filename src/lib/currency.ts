@@ -12,5 +12,9 @@ export function fmtMoney(cents: number, currency: string): string {
 }
 
 /** Etiqueta del método de pago que informa Stripe. */
-export const METHOD_LABELS: Record<string, string> = { card: "Tarjeta", paypal: "PayPal", link: "Link", klarna: "Klarna", sepa_debit: "Domiciliación SEPA", ideal: "iDEAL", bancontact: "Bancontact" };
+export const METHOD_LABELS: Record<string, string> = { card: "Tarjeta", paypal: "PayPal", link: "Link", klarna: "Klarna", sepa_debit: "Domiciliación SEPA", ideal: "iDEAL", bancontact: "Bancontact", pago_movil: "Pago Móvil", zelle: "Zelle", transferencia: "Transferencia", usdt: "USDT / Binance Pay", otro: "Otro medio" };
+
+/** Medios de pago fuera de la plataforma que se pueden declarar al pedir un desbloqueo (clave → etiqueta). */
+export const MANUAL_METHODS = ["pago_movil", "zelle", "transferencia", "usdt", "otro"] as const;
+export type ManualMethod = (typeof MANUAL_METHODS)[number];
 export const methodLabel = (m: string | null) => (m ? (METHOD_LABELS[m] ?? m) : "Stripe");

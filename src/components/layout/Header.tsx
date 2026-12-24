@@ -18,6 +18,8 @@ import { useStaffUnread } from "@/components/admin/useStaffUnread";
 import { ADMIN_NAV_ITEM } from "@/lib/content";
 import { useAccountNav } from "./useAccountNav";
 import { UserMenu } from "./UserMenu";
+import { isAdmin } from "@/lib/auth/roles";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { WhatsAppHelp } from "./WhatsAppHelp";
 
 const NAV_IDS: readonly string[] = NAV.map((n) => n.id);
@@ -39,6 +41,8 @@ export function Header() {
   const { user, ready } = useSession();
   const accountNav = useAccountNav();
   const staffUnread = useStaffUnread();
+  // El equipo no necesita el atajo a WhatsApp (es para las dudas de quien compra). Hasta conocer la sesión se reserva el hueco sin pintarlo.
+  const help = !(user && isAdmin(user.role));
   const pathname = usePathname();
 
   useEffect(() => {
@@ -124,10 +128,13 @@ export function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 lg:flex lg:justify-self-end">
-          <WhatsAppHelp />
+          {help ? <WhatsAppHelp className={cn(!ready && "invisible")} /> : null}
           <div className={cn("flex items-center gap-3", !ready && "invisible")}>
             {user ? (
-              <UserMenu />
+              <>
+                <NotificationBell />
+                <UserMenu />
+              </>
             ) : (
               <Button variant="sell" className="min-h-11 px-6 py-2 text-[0.95rem]" onClick={() => openAuth("login")}>
                 Entrar
@@ -138,10 +145,13 @@ export function Header() {
 
         {/* Móvil/tablet. Con sesión: avatar con menú (cuenta, catálogo, recetarios y cerrar sesión). Sin sesión: "Entrar" siempre a la vista + menú */}
         <div className="flex items-center gap-1 lg:hidden">
-          <WhatsAppHelp className="mr-1" />
+          {help ? <WhatsAppHelp className={cn("mr-1", !ready && "invisible")} /> : null}
           <div className={cn("flex items-center gap-1", !ready && "invisible")}>
           {user ? (
-            <UserMenu compact />
+            <>
+              <NotificationBell />
+              <UserMenu compact />
+            </>
           ) : (
             <>
               <Button variant="primary" className="min-h-11 px-5 py-2 text-[0.95rem]" onClick={() => openAuth("login")}>

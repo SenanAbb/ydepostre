@@ -1,10 +1,11 @@
 import { guardAdmin } from "@/lib/auth/guards";
 import { json } from "@/lib/auth/request";
-import { countUnreadStaff } from "@/lib/notifications";
+import { countStaffAttention, countUnreadStaff } from "@/lib/notifications";
 
-/** Avisos sin leer de este admin (para el indicador del menú). */
+/** Avisos sin leer de este admin (`unread`, para el centro de notificaciones) y lo que pide atención (`attention`, para el indicador de la navegación). */
 export async function GET(request: Request) {
   const auth = await guardAdmin(request, { mutating: false });
   if ("error" in auth) return auth.error;
-  return json({ unread: await countUnreadStaff(auth.admin.id) });
+  const [unread, attention] = await Promise.all([countUnreadStaff(auth.admin.id), countStaffAttention(auth.admin.id)]);
+  return json({ unread, attention });
 }

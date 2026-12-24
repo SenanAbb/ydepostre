@@ -18,6 +18,7 @@ import { announceLibraryChange } from "@/components/account/useLibrary";
 import { sendJson } from "@/lib/api-client";
 
 import { CheckoutModal } from "./CheckoutModal";
+import { UnlockRequestModal } from "./UnlockRequestModal";
 import { DownloadButton } from "./DownloadButton";
 import { useAccess } from "./useAccess";
 
@@ -27,7 +28,7 @@ const noopSubscribe = () => () => {};
  * Panel de acceso del recetario: según quién mira, compra (invitada o con sesión), descarga o estado del pago.
  * En pantallas pequeñas, cuando el panel sale de vista, una barra fija abajo mantiene la acción a mano.
  * "Comprar" abre la elección de divisa y lleva a Stripe Checkout; al volver (`?pago=ok&session_id=…`) se confirma el pago
- * contra Stripe. PENDIENTE: el desbloqueo con comprobante (pago fuera de la plataforma).
+ * contra Stripe. «Ya pagué por otro medio» abre el desbloqueo con comprobante (revisión manual del admin).
  */
 export function RecetarioAccess({ r, preview = false }: { r: Recetario; preview?: boolean }) {
   const real = useAccess(r.slug);
@@ -37,6 +38,7 @@ export function RecetarioAccess({ r, preview = false }: { r: Recetario; preview?
   const { openAuth } = useAuthModal();
   const { notify } = useNotice();
   const [checkout, setCheckout] = useState(false);
+  const [unlock, setUnlock] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const [panelVisible, setPanelVisible] = useState(true);
   // La barra fija va en <body>: dentro de la página, la animación de entrada crea un contenedor que la descoloca.
@@ -80,17 +82,22 @@ export function RecetarioAccess({ r, preview = false }: { r: Recetario; preview?
     if (unverified) return notify({ message: "Confirma tu correo para poder comprar. Te lo hemos enviado al registrarte.", duration: 7000 });
     setCheckout(true);
   };
+  const requestUnlock = () => {
+    if (preview) return;
+    if (unverified) return notify({ message: "Confirma tu correo para poder pedirlo. Te lo hemos enviado al registrarte.", duration: 7000 });
+    setUnlock(true);
+  };
   const buyLabel = access.kind === "guest" ? "Crear cuenta y comprar" : "Comprar recetario";
   const hasBar = !preview && (access.kind === "guest" || access.kind === "buyer" || access.kind === "ready");
 
   return (
     <>
       <div ref={panelRef} className="card p-5 sm:p-6">
-        {access.kind === "ready" || access.kind === "verifying" ? (
+        {access.kind === "ready" ? (
           <p className="text-sm text-ink-soft">
             Tu recetario · {access.via} · {access.date}
           </p>
-        ) : (
+        ) : access.kind === "verifying" || access.kind === "revoked" ? null : (
           <Price usd={r.usd} oldUsd={r.oldUsd} />
         )}
 
@@ -104,7 +111,11 @@ export function RecetarioAccess({ r, preview = false }: { r: Recetario; preview?
             </>
           ) : access.kind === "verifying" ? (
             <p className="rounded-2xl bg-gold-300/40 px-4 py-3 text-sm font-semibold text-cobalt-900">
-              Verificando tu pago. Te avisamos por correo en cuanto lo confirmemos y podrás descargarlo.
+              Estamos revisando tu comprobante. Te avisamos aquí y por correo en cuanto lo confirmemos y podrás descargarlo.
+            </p>
+          ) : access.kind === "revoked" ? (
+            <p className="rounded-2xl bg-magenta/10 px-4 py-3 text-sm font-semibold text-magenta">
+              Tu acceso a este recetario está suspendido. Mira el motivo en tus notificaciones o escríbenos si crees que es un error.
             </p>
           ) : access.kind === "loading" ? null : (
             <>
@@ -112,6 +123,11 @@ export function RecetarioAccess({ r, preview = false }: { r: Recetario; preview?
               <Button variant="sell" size="lg" className="w-full" onClick={buy} disabled={preview}>
                 {buyLabel}
               </Button>
+              {access.kind === "buyer" ? (
+                <button type="button" onClick={requestUnlock} disabled={preview} className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-full px-4 text-sm font-semibold text-cobalt underline underline-offset-4">
+                  Ya pagué por otro medio
+                </button>
+              ) : null}
               {access.kind === "guest" ? (
                 <p className="mt-3 text-center text-sm text-ink-soft">
                   ¿Ya tienes cuenta?{" "}
@@ -128,7 +144,7 @@ export function RecetarioAccess({ r, preview = false }: { r: Recetario; preview?
           )}
         </div>
 
-        {access.kind === "ready" || access.kind === "verifying" ? null : (
+        {access.kind === "ready" || access.kind === "verifying" || access.kind === "revoked" ? null : (
           <ul className="mt-5 space-y-2 border-t border-ink/10 pt-4 text-sm text-ink-soft">
             <li className="flex gap-2">
               <CheckIcon className="mt-0.5 size-4 shrink-0 text-cobalt" /> PDF tuyo para siempre
@@ -179,6 +195,7 @@ export function RecetarioAccess({ r, preview = false }: { r: Recetario; preview?
         : null}
 
       <CheckoutModal r={r} open={checkout} onClose={() => setCheckout(false)} />
+      <UnlockRequestModal r={r} open={unlock} onClose={() => setUnlock(false)} />
     </>
   );
 }

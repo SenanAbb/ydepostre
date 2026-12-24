@@ -26,7 +26,9 @@ export async function createCheckout(user: SessionUser, slug: string, currency: 
   const recetario = await db.recetario.findFirst({ where: { slug, status: "published" }, include: { versions: { where: { state: "published" } } } });
   const version = recetario?.versions[0];
   if (!recetario || !version || version.usd === null) return fail(404, "Este recetario no está a la venta.");
-  if ((await db.recetarioAccess.count({ where: { userId: user.id, recetarioId: recetario.id } })) > 0) return fail(409, "Ya tienes este recetario.");
+  const owned = await db.recetarioAccess.findUnique({ where: { userId_recetarioId: { userId: user.id, recetarioId: recetario.id } } });
+  if (owned?.revokedAt) return fail(403, "Tu acceso a este recetario está suspendido. Escríbenos si crees que es un error.");
+  if (owned) return fail(409, "Ya tienes este recetario.");
 
   const usd = Number(version.usd);
   let rate = 1;
@@ -148,6 +150,11 @@ export type PaymentRow = {
   receiptUrl: string | null;
   invoice: string | null;
   failureReason: string | null;
+  /** Solo desbloqueos con comprobante. */
+  reference: string | null;
+  note: string | null;
+  hasProof: boolean;
+  reviewedAt: Date | null;
   createdAt: Date;
   paidAt: Date | null;
 };
@@ -163,7 +170,8 @@ async function toRows(payments: Awaited<ReturnType<typeof db.payment.findMany>>)
     kind: p.kind,
     provider: p.provider,
     // Un pago pendiente que ya no puede completarse se enseña como caducado.
-    status: p.status === "pending" && Date.now() - p.createdAt.getTime() > PENDING_MAX_MS ? "expired" : p.status,
+    // (solo Stripe: una solicitud de desbloqueo espera a que el admin la revise, el tiempo que haga falta)
+    status: p.provider === "stripe" && p.status === "pending" && Date.now() - p.createdAt.getTime() > PENDING_MAX_MS ? "expired" : p.status,
     currency: p.currency,
     amountCents: p.amountCents,
     baseUsdCents: p.baseUsdCents,
@@ -171,14 +179,34 @@ async function toRows(payments: Awaited<ReturnType<typeof db.payment.findMany>>)
     receiptUrl: p.receiptUrl,
     invoice: invoiceLabel(p.invoiceNumber, p.paidAt),
     failureReason: p.failureReason,
+    reference: p.reference,
+    note: p.note,
+    hasProof: p.proofKey !== null,
+    reviewedAt: p.reviewedAt,
     createdAt: p.createdAt,
     paidAt: p.paidAt,
   }));
 }
 
-/** Historial de pagos de un usuario (Mi cuenta → Compras y pagos), del más reciente al más antiguo. */
-export async function listUserPayments(userId: string): Promise<PaymentRow[]> {
-  return toRows(await db.payment.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 100 }));
+export const USER_PAYMENTS_PAGE_SIZE = 10;
+export type UserPaymentFilters = { status?: string; kind?: string; page: number };
+
+/**
+ * Historial de pagos de un usuario (Mi cuenta → Compras y pagos), del más reciente al más antiguo, paginado y con filtros de estado y tipo.
+ * Los intentos de compra sin terminar (pendientes o caducados) no aportan nada al usuario y no salen.
+ */
+export async function listUserPayments(userId: string, f: UserPaymentFilters = { page: 1 }) {
+  const where = {
+    userId,
+    NOT: { kind: "purchase", status: { in: ["pending", "expired"] } },
+    ...(f.status ? { status: f.status } : {}),
+    ...(f.kind ? { kind: f.kind } : {}),
+  };
+  const [payments, total] = await Promise.all([
+    db.payment.findMany({ where, orderBy: { createdAt: "desc" }, skip: (Math.max(1, f.page) - 1) * USER_PAYMENTS_PAGE_SIZE, take: USER_PAYMENTS_PAGE_SIZE }),
+    db.payment.count({ where }),
+  ]);
+  return { payments: await toRows(payments), total, pageSize: USER_PAYMENTS_PAGE_SIZE };
 }
 
 export type AdminPaymentRow = PaymentRow & { user: { name: string; email: string } | null };
@@ -239,7 +267,7 @@ export async function listAdminPayments(f: PaymentFilters) {
 
 /** Recetarios a los que tiene acceso un usuario (la biblioteca real). */
 export async function listLibrary(userId: string) {
-  const access = await db.recetarioAccess.findMany({ where: { userId }, orderBy: { createdAt: "desc" } });
+  const access = await db.recetarioAccess.findMany({ where: { userId, revokedAt: null }, orderBy: { createdAt: "desc" } });
   const [recetarios, payments] = await Promise.all([
     db.recetario.findMany({ where: { id: { in: access.map((a) => a.recetarioId) } }, select: { id: true, slug: true } }),
     db.payment.findMany({ where: { id: { in: access.flatMap((a) => (a.paymentId ? [a.paymentId] : [])) } }, select: { id: true, method: true } }),
@@ -249,4 +277,15 @@ export async function listLibrary(userId: string) {
     if (!slug) return [];
     return [{ slug, source: a.source as "purchase" | "manual", method: payments.find((p) => p.id === a.paymentId)?.method ?? null, grantedAt: a.createdAt }];
   });
+}
+
+/** Recetarios con una solicitud de desbloqueo en revisión o con el acceso retirado (la ficha del recetario lo explica en vez de ofrecer comprar). */
+export async function listAccessStates(userId: string) {
+  const [pending, revoked] = await Promise.all([
+    db.payment.findMany({ where: { userId, kind: "unlock", status: "pending" }, select: { recetarioId: true } }),
+    db.recetarioAccess.findMany({ where: { userId, revokedAt: { not: null } }, select: { recetarioId: true } }),
+  ]);
+  const slugs = async (ids: string[]) => (await db.recetario.findMany({ where: { id: { in: ids } }, select: { slug: true } })).map((r) => r.slug);
+  const [pendingSlugs, revokedSlugs] = await Promise.all([slugs(pending.map((p) => p.recetarioId)), slugs(revoked.map((r) => r.recetarioId))]);
+  return { pending: pendingSlugs, revoked: revokedSlugs };
 }

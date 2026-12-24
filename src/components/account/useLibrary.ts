@@ -8,6 +8,9 @@ import { methodLabel } from "@/lib/currency";
 
 export type LibraryItem = { slug: string; source: "purchase" | "manual"; method: string | null; grantedAt: string };
 
+/** Biblioteca del usuario más los recetarios con una solicitud en revisión o con el acceso retirado. */
+export type LibraryState = { items: LibraryItem[]; pending: string[]; revoked: string[] };
+
 export const LIBRARY_CHANGED = "ydp:library-changed";
 export const announceLibraryChange = () => window.dispatchEvent(new Event(LIBRARY_CHANGED));
 
@@ -16,12 +19,12 @@ export const accessVia = (i: LibraryItem) => (i.source === "manual" ? "Activado 
 export const accessDate = (iso: string) => new Date(iso).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" });
 
 /** Peticiones en curso por usuario: varias tarjetas del catálogo piden la biblioteca a la vez y comparten una sola llamada. */
-const inflight = new Map<string, Promise<LibraryItem[] | null>>();
+const inflight = new Map<string, Promise<LibraryState | null>>();
 function fetchLibrary(userId: string) {
   let p = inflight.get(userId);
   if (!p) {
-    p = getJson<{ items: LibraryItem[] }>("/api/account/library")
-      .then((res) => (res.ok ? (res.data.items ?? []) : null))
+    p = getJson<LibraryState>("/api/account/library")
+      .then((res) => (res.ok ? { items: res.data.items ?? [], pending: res.data.pending ?? [], revoked: res.data.revoked ?? [] } : null))
       .finally(() => inflight.delete(userId));
     inflight.set(userId, p);
   }
@@ -32,15 +35,15 @@ function fetchLibrary(userId: string) {
  * Recetarios a los que tiene acceso el usuario con sesión (`null` mientras carga o sin sesión). Se vuelve a pedir
  * cuando cambia el usuario o alguien anuncia un cambio (p. ej. al confirmar un pago).
  */
-export function useLibrary() {
+export function useLibraryState(): LibraryState | null {
   const { user } = useSession();
   const userId = user?.id ?? null;
-  const [state, setState] = useState<{ userId: string; items: LibraryItem[] } | null>(null);
+  const [state, setState] = useState<({ userId: string } & LibraryState) | null>(null);
 
   const load = useCallback(async () => {
     if (!userId) return;
-    const items = await fetchLibrary(userId);
-    if (items) setState({ userId, items });
+    const lib = await fetchLibrary(userId);
+    if (lib) setState({ userId, ...lib });
   }, [userId]);
 
   useEffect(() => {
@@ -51,5 +54,8 @@ export function useLibrary() {
     return () => window.removeEventListener(LIBRARY_CHANGED, load);
   }, [load]);
 
-  return state && state.userId === userId ? state.items : null;
+  return state && state.userId === userId ? state : null;
 }
+
+/** Solo los recetarios a los que tiene acceso (`null` mientras carga o sin sesión). */
+export const useLibrary = () => useLibraryState()?.items ?? null;

@@ -11,6 +11,7 @@ import { sendJson } from "@/lib/api-client";
 import { assignableRoles, canChangeRole, canSetBlocked, ROLE_LABELS } from "@/lib/auth/roles";
 import type { Role } from "@/lib/auth/types";
 
+import { UserAccessSection } from "./UserAccessSection";
 import { DeletionResolveModal, type ResolveTarget } from "./DeletionResolveModal";
 import { formatDate, userFullName } from "./user-format";
 import type { AdminUser } from "./useAdminUsers";
@@ -110,6 +111,8 @@ export function UserManageModal({ user, onClose, onChanged }: Props) {
           {mayBlock ? (user.blocked ? "No puede entrar mientras esté bloqueada." : "Cierra sus sesiones y le impide entrar hasta que la desbloquees.") : user.blocked ? "No puedes desbloquear esta cuenta." : "Solo se puede bloquear a cuentas con un rol inferior al tuyo."}
         </p>
       </div>
+
+      {user.role === "user" ? <UserAccessSection userId={user.id} userName={userFullName(user)} /> : null}
 
       {request ? (
         <div className="mt-5 rounded-2xl border-2 border-magenta/40 bg-magenta/5 p-4">

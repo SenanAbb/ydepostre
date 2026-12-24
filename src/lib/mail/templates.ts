@@ -96,3 +96,25 @@ export function deletionAdminNoticeMail(to: string, userLabel: string): Mail {
   });
   return { to, subject: "Nueva solicitud de eliminación de cuenta", html, text };
 }
+
+/** Al usuario: su desbloqueo con comprobante se ha aprobado. */
+export function unlockApprovedMail(to: string, name: string, title: string, slug: string): Mail {
+  const { html, text } = renderEmail({
+    preheader: `Ya puedes descargar «${title}».`,
+    title: "¡Tu recetario está desbloqueado!",
+    paragraphs: [`Hola, ${name}. Hemos revisado tu comprobante y ya tienes acceso a «${title}». Puedes descargarlo cuando quieras desde su página.`],
+    cta: { label: "Ir a mi recetario", url: `${SITE.url}/recetarios/${slug}` },
+  });
+  return { to, subject: `Ya puedes descargar «${title}» · ¿Y de Postre?`, html, text };
+}
+
+/** Al usuario: su desbloqueo con comprobante se ha rechazado, con el motivo. */
+export function unlockRejectedMail(to: string, name: string, title: string, slug: string, reason: string): Mail {
+  const { html, text } = renderEmail({
+    preheader: `No hemos podido verificar tu pago de «${title}».`,
+    title: "No hemos podido verificar tu pago",
+    paragraphs: [`Hola, ${name}. Hemos revisado el comprobante que enviaste para «${title}» y no hemos podido darlo por válido.`, `Motivo: ${reason}`, "Puedes volver a enviarlo corrigiendo lo indicado y lo revisaremos de nuevo."],
+    cta: { label: "Volver a pedirlo", url: `${SITE.url}/recetarios/${slug}` },
+  });
+  return { to, subject: `Sobre tu pago de «${title}» · ¿Y de Postre?`, html, text };
+}

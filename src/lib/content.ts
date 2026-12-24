@@ -51,6 +51,7 @@ export const ACCOUNT_NAV = [
 /** Secciones de "Mi cuenta" (barra lateral en escritorio, pestañas en móvil). Una sola fuente para el menú y las páginas. */
 export const ACCOUNT_SECTIONS = [
   { href: "/mi-cuenta", label: "Mi perfil", icon: "user" },
+  { href: "/mi-cuenta/notificaciones", label: "Notificaciones", icon: "bell" },
   { href: "/mi-cuenta/compras", label: "Compras y pagos", icon: "card" },
   { href: "/mi-cuenta/comunicaciones", label: "Comunicaciones", icon: "mail" },
   { href: "/mi-cuenta/preferencias", label: "Preferencias", icon: "sun" },
@@ -68,12 +69,10 @@ export const ADMIN_SECTIONS = [
   { href: "/admin", label: "Resumen", icon: "grid" },
   { href: "/admin/recetarios", label: "Recetarios", icon: "book" },
   { href: "/admin/pagos", label: "Pagos", icon: "card" },
+  { href: "/admin/desbloqueos", label: "Desbloqueos", icon: "file" },
   { href: "/admin/usuarios", label: "Usuarios", icon: "user" },
   { href: "/admin/solicitudes-eliminacion", label: "Eliminaciones", icon: "alert" },
 ] as const;
-
-/** Centro de notificaciones del equipo: va aparte en la barra, en amarillo. */
-export const ADMIN_NOTIFICATIONS = { href: "/admin/notificaciones", label: "Notificaciones", icon: "bell" } as const;
 
 /** PLACEHOLDER-PROD: cifras inventadas, confirmar con la clienta. */
 export const STATS = [

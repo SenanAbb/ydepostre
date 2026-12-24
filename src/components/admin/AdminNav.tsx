@@ -7,7 +7,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { NAV_ICONS } from "@/components/layout/navigation";
 import { ChevronIcon } from "@/components/ui/Icons";
 import { cn } from "@/lib/cn";
-import { ADMIN_NOTIFICATIONS, ADMIN_SECTIONS } from "@/lib/content";
+import { ADMIN_SECTIONS } from "@/lib/content";
 
 import { ADMIN_WIDTH } from "./AdminShell";
 import { useAdminBadges } from "./useAdminBadges";
@@ -24,8 +24,7 @@ const Count = ({ n, className }: { n: number; className: string }) =>
   ) : null;
 
 /**
- * Barra de navegación del panel: franja cobalto propia, pegada bajo la banda de título y fija al hacer scroll. Las secciones van a la
- * izquierda (en móvil se desplazan en horizontal); el centro de notificaciones va aparte, a la derecha, en amarillo y siempre visible.
+ * Barra de navegación del panel: franja cobalto propia, pegada bajo la banda de título y fija al hacer scroll. Las secciones se desplazan en horizontal en móvil. Los avisos viven en la campana de la cabecera.
  */
 export function AdminNav() {
   const pathname = usePathname();
@@ -42,10 +41,8 @@ export function AdminNav() {
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
   }, [measure]);
-  const { deletions, unread } = useAdminBadges();
-  const badges: Record<string, number> = { "/admin/solicitudes-eliminacion": deletions };
-  const NotifIcon = NAV_ICONS[ADMIN_NOTIFICATIONS.icon];
-  const notifCurrent = isCurrent(pathname, ADMIN_NOTIFICATIONS.href);
+  const { deletions, unlocks } = useAdminBadges();
+  const badges: Record<string, number> = { "/admin/solicitudes-eliminacion": deletions, "/admin/desbloqueos": unlocks };
 
   return (
     <nav aria-label="Administración" data-surface="cobalt-900" className="sticky top-(--header-h) z-30 border-t border-white/10 shadow-[0_6px_18px_-10px_rgb(0_0_0/0.5)]">
@@ -81,19 +78,6 @@ export function AdminNav() {
             <ChevronIcon className="size-5 text-on-cobalt" />
           </span>
         </div>
-        <Link
-          href={ADMIN_NOTIFICATIONS.href}
-          aria-current={notifCurrent ? "page" : undefined}
-          className={cn(
-            "my-2 flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-gold-300 px-4 text-[0.95rem] font-bold text-cobalt-900 transition-shadow",
-            notifCurrent ? "ring-2 ring-white" : "[@media(hover:hover)]:hover:bg-gold",
-          )}
-        >
-          <NotifIcon className="size-[1.15rem] shrink-0" />
-          <span className="hidden sm:inline">{ADMIN_NOTIFICATIONS.label}</span>
-          <span className="sr-only sm:hidden">{ADMIN_NOTIFICATIONS.label}</span>
-          <Count n={unread} className="bg-cobalt-900 text-on-cobalt" />
-        </Link>
       </div>
     </nav>
   );
