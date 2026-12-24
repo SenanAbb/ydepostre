@@ -13,8 +13,14 @@ export type DeletionRequest = {
   daysLeft: number | null;
 };
 
-/** Solicitudes de eliminación desde la API de administración. `null` mientras carga; `error` si falla. */
-export function useDeletionRequests() {
-  const { data, error, reload } = useApiResource<{ requests: DeletionRequest[] }>("/api/admin/deletion-requests");
-  return { requests: data?.requests ?? null, error, reload };
+export type DeletionFilters = { q: string; status: string; page: number };
+export type DeletionSummary = { pending: number; urgent: number };
+
+/** Una página de solicitudes de eliminación con filtros, más el resumen (pendientes y urgentes). `null` mientras carga; `error` si falla. */
+export function useDeletionRequests(f: DeletionFilters = { q: "", status: "", page: 1 }) {
+  const params = new URLSearchParams({ page: String(f.page) });
+  if (f.q) params.set("q", f.q);
+  if (f.status) params.set("status", f.status);
+  const { data, error, reload } = useApiResource<{ requests: DeletionRequest[]; total: number; pageSize: number; summary: DeletionSummary }>(`/api/admin/deletion-requests?${params}`);
+  return { requests: data?.requests ?? null, total: data?.total ?? 0, pageSize: data?.pageSize ?? 10, summary: data?.summary ?? null, error, reload };
 }

@@ -5,7 +5,8 @@ import { useState, type FormEvent } from "react";
 import { useSession } from "@/components/auth/SessionProvider";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/Field";
-import { ListSkeleton } from "@/components/ui/Skeleton";
+import { DataTable, type Column } from "@/components/ui/DataTable";
+import { Pager } from "@/components/ui/Pager";
 import { assignableRoles, ROLE_LABELS } from "@/lib/auth/roles";
 
 import { UserManageModal } from "./UserManageModal";
@@ -50,6 +51,41 @@ export function UsersAdmin() {
     setFilters({ ...draft, q: draft.q.trim(), page: 1 });
   }
 
+  const columns: Column<AdminUser>[] = [
+    {
+      key: "account",
+      header: "Cuenta",
+      primary: true,
+      cell: (u) => (
+        <>
+          <p className="font-bold text-cobalt">{u.anonymized ? "Cuenta eliminada" : userFullName(u)}</p>
+          {u.anonymized ? null : <p className="break-all text-sm text-ink-soft">{u.email}</p>}
+        </>
+      ),
+    },
+    {
+      key: "status",
+      header: "Estado",
+      cell: (u) => (
+        <span className="flex flex-wrap justify-end gap-1.5 @min-[40rem]:justify-start">
+          {badges(u).map((b) => (
+            <Pill key={b.label} tone={b.tone}>{b.label}</Pill>
+          ))}
+          {badges(u).length === 0 ? <span className="text-sm text-ink-soft">Activa</span> : null}
+        </span>
+      ),
+    },
+    { key: "created", header: "Alta", cellClassName: "tnum text-sm text-ink-soft", cell: (u) => formatDate(u.createdAt) },
+    { key: "login", header: "Último acceso", cellClassName: "tnum text-sm text-ink-soft", cell: (u) => (u.lastLoginAt ? formatDate(u.lastLoginAt) : "Nunca") },
+    {
+      key: "actions",
+      header: "Acciones",
+      actions: true,
+      srHeader: true,
+      cell: (u) => (u.anonymized ? null : <Button variant="ghost" onClick={() => setSelected(u)}>Gestionar</Button>),
+    },
+  ];
+
   return (
     <section aria-labelledby="users-title">
       <AdminPageHeader id="users-title" title="Usuarios" description="Busca una cuenta para cambiarle el rol o bloquearla." />
@@ -87,70 +123,22 @@ export function UsersAdmin() {
       </FilterPanel>
 
       <div className="mt-6" aria-live="polite">
-        {error ? (
-          <p role="alert" className="panel px-5 py-8 text-center text-magenta">No se han podido cargar las cuentas.</p>
-        ) : !data ? (
-          <ListSkeleton rows={5} label="Cargando cuentas…" />
-        ) : data.users.length === 0 ? (
-          <p className="panel px-5 py-10 text-center text-ink-soft">No hay cuentas con esos filtros.</p>
-        ) : (
-          <>
-            <p className="tnum mb-3 text-sm text-ink-soft">
-              {data.total} cuenta{data.total === 1 ? "" : "s"} · página {filters.page} de {pages}
-            </p>
-            <div className="panel overflow-hidden">
-              <table className="block w-full text-left md:table">
-                <caption className="sr-only">Cuentas</caption>
-                <thead className="hidden bg-ink/5 md:table-header-group">
-                  <tr className="text-xs font-bold uppercase tracking-wider text-ink-soft">
-                    <th scope="col" className="px-5 py-3">Cuenta</th>
-                    <th scope="col" className="px-3 py-3">Estado</th>
-                    <th scope="col" className="px-3 py-3">Alta</th>
-                    <th scope="col" className="px-3 py-3">Último acceso</th>
-                    <th scope="col" className="px-5 py-3"><span className="sr-only">Acciones</span></th>
-                  </tr>
-                </thead>
-                <tbody className="block divide-y divide-ink/10 md:table-row-group">
-                  {data.users.map((u) => (
-                    <tr key={u.id} className="grid gap-2 p-4 md:table-row md:p-0 [@media(hover:hover)]:md:hover:bg-ink/5">
-                      <td className="min-w-0 md:px-5 md:py-4">
-                        <p className="font-bold text-cobalt">{u.anonymized ? "Cuenta eliminada" : userFullName(u)}</p>
-                        {u.anonymized ? null : <p className="break-all text-sm text-ink-soft">{u.email}</p>}
-                      </td>
-                      <td className="md:px-3 md:py-4">
-                        <span className="flex flex-wrap gap-1.5">
-                          {badges(u).map((b) => (
-                            <Pill key={b.label} tone={b.tone}>{b.label}</Pill>
-                          ))}
-                          {badges(u).length === 0 ? <span className="text-sm text-ink-soft">Activa</span> : null}
-                        </span>
-                      </td>
-                      <td className="tnum text-sm text-ink-soft md:px-3 md:py-4"><span className="md:hidden">Alta el </span>{formatDate(u.createdAt)}</td>
-                      <td className="tnum text-sm text-ink-soft md:px-3 md:py-4"><span className="md:hidden">Último acceso: </span>{u.lastLoginAt ? formatDate(u.lastLoginAt) : "Nunca"}</td>
-                      <td className="md:px-5 md:py-4 md:text-right">
-                        {u.anonymized ? null : (
-                          <Button variant="ghost" onClick={() => setSelected(u)}>
-                            Gestionar
-                          </Button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            {pages > 1 ? (
-              <nav aria-label="Paginación" className="mt-4 flex items-center justify-between gap-2">
-                <Button variant="ghost" disabled={filters.page <= 1} onClick={() => setFilters({ ...filters, page: filters.page - 1 })}>
-                  Anterior
-                </Button>
-                <Button variant="ghost" disabled={filters.page >= pages} onClick={() => setFilters({ ...filters, page: filters.page + 1 })}>
-                  Siguiente
-                </Button>
-              </nav>
-            ) : null}
-          </>
-        )}
+        {data ? (
+          <p className="tnum mb-3 text-sm text-ink-soft">
+            {data.total} cuenta{data.total === 1 ? "" : "s"} · página {filters.page} de {pages}
+          </p>
+        ) : null}
+        <DataTable
+          caption="Cuentas"
+          columns={columns}
+          rows={data?.users}
+          getKey={(u) => u.id}
+          loading={!data && !error}
+          loadingLabel="Cargando cuentas…"
+          error={error ? "No se han podido cargar las cuentas." : null}
+          empty="No hay cuentas con esos filtros."
+        />
+        {data ? <Pager page={filters.page} pages={pages} onPage={(page) => setFilters({ ...filters, page })} /> : null}
       </div>
 
       <UserManageModal key={selected?.id ?? "none"} user={selected} onClose={() => setSelected(null)} onChanged={() => void reload()} />
