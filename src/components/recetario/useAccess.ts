@@ -1,7 +1,7 @@
 "use client";
 
+import { accessDate, accessVia, useLibrary } from "@/components/account/useLibrary";
 import { useSession } from "@/components/auth/SessionProvider";
-import { MY_RECETARIOS, type OwnedStatus } from "@/lib/content";
 
 /** Qué relación tiene quien mira con este recetario. */
 export type Access =
@@ -9,19 +9,15 @@ export type Access =
   | { kind: "guest" } // sin sesión
   | { kind: "buyer" } // con sesión, sin el recetario
   | { kind: "ready"; via: string; date: string }
-  | { kind: "verifying"; via: string; date: string };
+  | { kind: "verifying"; via: string; date: string }; // reservado al desbloqueo con comprobante (aún sin implementar)
 
-/**
- * PENDIENTE DE BACK: el acceso real se verifica en servidor (compra, desbloqueo manual, comprobante en revisión).
- * Aquí sale de la biblioteca de ejemplo del usuario de prueba.
- */
+/** El acceso real viene del servidor (`recetario_access`); la descarga vuelve a comprobarlo en cada petición. */
 export function useAccess(slug: string): Access {
   const { user, ready } = useSession();
+  const library = useLibrary();
   if (!ready) return { kind: "loading" };
   if (!user) return { kind: "guest" };
-  const owned: { slug: string; date: string; status: OwnedStatus } | undefined = (MY_RECETARIOS[user.email] ?? []).find(
-    (m) => m.slug === slug,
-  );
-  if (!owned) return { kind: "buyer" };
-  return { kind: owned.status.kind, via: owned.status.via, date: owned.date };
+  if (!library) return { kind: "loading" };
+  const owned = library.find((i) => i.slug === slug);
+  return owned ? { kind: "ready", via: accessVia(owned), date: accessDate(owned.grantedAt) } : { kind: "buyer" };
 }

@@ -8,13 +8,16 @@ import { useSession } from "@/components/auth/SessionProvider";
 import { UnverifiedWarning } from "@/components/auth/UnverifiedWarning";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { CheckIcon } from "@/components/ui/Icons";
-import { Modal } from "@/components/ui/Modal";
 import { useNotice } from "@/components/ui/Notice";
 import { Price } from "@/components/ui/Price";
 import { cn } from "@/lib/cn";
 import { PAYMENT_METHODS, type Recetario } from "@/lib/content";
 import { fmtUsd } from "@/lib/format";
 
+import { announceLibraryChange } from "@/components/account/useLibrary";
+import { sendJson } from "@/lib/api-client";
+
+import { CheckoutModal } from "./CheckoutModal";
 import { DownloadButton } from "./DownloadButton";
 import { useAccess } from "./useAccess";
 
@@ -23,8 +26,8 @@ const noopSubscribe = () => () => {};
 /**
  * Panel de acceso del recetario: según quién mira, compra (invitada o con sesión), descarga o estado del pago.
  * En pantallas pequeñas, cuando el panel sale de vista, una barra fija abajo mantiene la acción a mano.
- * PENDIENTE DE BACK: el checkout de doble vía (Stripe/PayPal y Pago Móvil/Zelle/USDT) aún no está diseñado;
- * "Comprar" abre un aviso provisional.
+ * "Comprar" abre la elección de divisa y lleva a Stripe Checkout; al volver (`?pago=ok&session_id=…`) se confirma el pago
+ * contra Stripe. PENDIENTE: el desbloqueo con comprobante (pago fuera de la plataforma).
  */
 export function RecetarioAccess({ r, preview = false }: { r: Recetario; preview?: boolean }) {
   const real = useAccess(r.slug);
@@ -46,6 +49,28 @@ export function RecetarioAccess({ r, preview = false }: { r: Recetario; preview?
     io.observe(el);
     return () => io.disconnect();
   }, []);
+
+  // Vuelta de Stripe: la URL solo dice «mira este pago»; el servidor lo confirma consultando a Stripe.
+  useEffect(() => {
+    if (preview || !user) return;
+    const params = new URLSearchParams(window.location.search);
+    const result = params.get("pago");
+    if (!result) return;
+    const sessionId = params.get("session_id");
+    window.history.replaceState(null, "", window.location.pathname);
+    if (result === "cancelado") return notify({ message: "Has cancelado el pago. No se ha cobrado nada." });
+    if (result !== "ok" || !sessionId) return;
+    void sendJson<{ status: string }>("/api/payments/confirm", { sessionId }).then((res) => {
+      if (res.data.status === "paid") {
+        announceLibraryChange();
+        notify({ message: "¡Pago recibido! Ya puedes descargar tu recetario.", duration: 8000 });
+      } else if (res.data.status === "pending") {
+        notify({ message: "Tu pago se está procesando. Te lo activaremos en cuanto se confirme.", duration: 8000 });
+      } else {
+        notify({ message: "No hemos podido confirmar el pago. Si te han cobrado, escríbenos y lo resolvemos.", duration: 9000 });
+      }
+    });
+  }, [preview, user, notify]);
 
   const unverified = Boolean(user && !user.emailVerified);
   // Sin correo confirmado se puede mirar, pero no comprar (el servidor lo volverá a exigir en el checkout).
@@ -153,17 +178,7 @@ export function RecetarioAccess({ r, preview = false }: { r: Recetario; preview?
           )
         : null}
 
-      <Modal open={checkout} onClose={() => setCheckout(false)} labelledBy="checkout-title">
-        <h2 id="checkout-title" className="text-h3">
-          El pago llega pronto
-        </h2>
-        <p className="mt-2 text-ink-soft">
-          Estamos terminando el pago de <strong>{r.title}</strong>. Pronto podrás elegir entre {PAYMENT_METHODS.join(", ")}.
-        </p>
-        <Button variant="primary" className="mt-6 w-full" onClick={() => setCheckout(false)}>
-          Entendido
-        </Button>
-      </Modal>
+      <CheckoutModal r={r} open={checkout} onClose={() => setCheckout(false)} />
     </>
   );
 }

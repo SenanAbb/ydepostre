@@ -1,6 +1,6 @@
 import { Reveal } from "@/components/motion/Reveal";
+import { CardFooter, OwnedBadge } from "@/components/recetario/CardFooter";
 import { ButtonLink } from "@/components/ui/Button";
-import { Price } from "@/components/ui/Price";
 import { Section } from "@/components/ui/Section";
 import { SectionHead } from "@/components/ui/SectionHead";
 import { Shape } from "@/components/ui/Shape";
@@ -21,6 +21,7 @@ export function RecetarioCard({ r, index = 0 }: { r: Recetario; index?: number }
             Premium
           </span>
         ) : null}
+        <OwnedBadge slug={r.slug} />
       </div>
 
       <div className="flex flex-1 flex-col p-5 sm:p-6">
@@ -31,17 +32,7 @@ export function RecetarioCard({ r, index = 0 }: { r: Recetario; index?: number }
         </p>
         <p className="mt-3 flex-1 text-[0.95rem] text-ink-soft">{r.blurb}</p>
 
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-x-3 gap-y-3 border-t border-ink/10 pt-4">
-          <Price usd={r.usd} oldUsd={r.oldUsd} />
-          <ButtonLink
-            href={`/recetarios/${r.slug}`}
-            variant="sell"
-            aria-label={`Ver recetario ${r.title}`}
-            className="grow sm:grow-0"
-          >
-            Ver recetario
-          </ButtonLink>
-        </div>
+        <CardFooter slug={r.slug} title={r.title} usd={r.usd} oldUsd={r.oldUsd} />
       </div>
     </Reveal>
   );

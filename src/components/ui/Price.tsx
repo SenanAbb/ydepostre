@@ -1,6 +1,6 @@
-import { fmtBs, fmtUsd } from "@/lib/format";
+import { fmtUsd } from "@/lib/format";
 
-/** Precio base en USD con equivalente aproximado en Bs (tasa editable desde admin). */
+/** Precio base en USD. (El equivalente en Bs se quitó por ahora: `fmtBs` en lib/format.ts queda listo para cuando haya tasa real.) */
 export function Price({ usd, oldUsd }: { usd: number; oldUsd?: number }) {
   return (
     <div className="leading-tight whitespace-nowrap">
@@ -16,10 +16,6 @@ export function Price({ usd, oldUsd }: { usd: number; oldUsd?: number }) {
           </s>
         ) : null}
       </div>
-      {/* PLACEHOLDER-PROD: la tasa Bs real vendrá del panel admin */}
-      <p data-placeholder className="mt-0.5 text-xs text-ink-soft">
-        ≈ {fmtBs(usd)} al cambio
-      </p>
     </div>
   );
 }
